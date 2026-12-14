@@ -41,8 +41,8 @@ import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.atomic.AtomicBoolean
 
-private const val VERSION_URL = "https://raw.githubusercontent.com/<USER>/<REPO>/main/version.json"
-private const val UI_URL = "https://raw.githubusercontent.com/<USER>/<REPO>/main/app/src/main/assets/index.html"
+private const val VERSION_URL = "https://raw.githubusercontent.com/caliperbox/custombraviaui/main/version.json"
+private const val UI_URL = "https://raw.githubusercontent.com/caliperbox/custombraviaui/main/app/src/main/assets/index.html"
 
 private const val TAG = "TvLauncher"
 private const val PREFS_NAME = "tv_launcher_prefs"
