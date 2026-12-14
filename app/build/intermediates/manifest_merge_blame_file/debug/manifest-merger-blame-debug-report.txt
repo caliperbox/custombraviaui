@@ -1,0 +1,130 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.custom.tvlauncher"
+4    android:versionCode="1"
+5    android:versionName="1.0.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="26"
+9        android:targetSdkVersion="33" />
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:4:5-67
+11-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:4:22-64
+12    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+12-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:5:5-79
+12-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:5:22-76
+13    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+13-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:6:5-77
+13-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:6:22-74
+14
+15    <uses-feature
+15-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:8:5-10:35
+16        android:name="android.software.leanback"
+16-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:9:9-49
+17        android:required="true" />
+17-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:10:9-32
+18    <uses-feature
+18-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:11:5-13:36
+19        android:name="android.hardware.touchscreen"
+19-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:12:9-52
+20        android:required="false" />
+20-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:13:9-33
+21
+22    <permission
+22-->[androidx.core:core:1.12.0] C:\Users\Syailendra Abhipraya\.gradle\caches\transforms-3\440a64c1659b3784956be1ef27019da1\transformed\core-1.12.0\AndroidManifest.xml:22:5-24:47
+23        android:name="com.custom.tvlauncher.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+23-->[androidx.core:core:1.12.0] C:\Users\Syailendra Abhipraya\.gradle\caches\transforms-3\440a64c1659b3784956be1ef27019da1\transformed\core-1.12.0\AndroidManifest.xml:23:9-81
+24        android:protectionLevel="signature" />
+24-->[androidx.core:core:1.12.0] C:\Users\Syailendra Abhipraya\.gradle\caches\transforms-3\440a64c1659b3784956be1ef27019da1\transformed\core-1.12.0\AndroidManifest.xml:24:9-44
+25
+26    <uses-permission android:name="com.custom.tvlauncher.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+26-->[androidx.core:core:1.12.0] C:\Users\Syailendra Abhipraya\.gradle\caches\transforms-3\440a64c1659b3784956be1ef27019da1\transformed\core-1.12.0\AndroidManifest.xml:26:5-97
+26-->[androidx.core:core:1.12.0] C:\Users\Syailendra Abhipraya\.gradle\caches\transforms-3\440a64c1659b3784956be1ef27019da1\transformed\core-1.12.0\AndroidManifest.xml:26:22-94
+27
+28    <application
+28-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:15:5-44:19
+29        android:allowBackup="false"
+29-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:16:9-36
+30        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+30-->[androidx.core:core:1.12.0] C:\Users\Syailendra Abhipraya\.gradle\caches\transforms-3\440a64c1659b3784956be1ef27019da1\transformed\core-1.12.0\AndroidManifest.xml:28:18-86
+31        android:debuggable="true"
+32        android:extractNativeLibs="false"
+33        android:label="TV Launcher"
+33-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:17:9-36
+34        android:supportsRtl="true"
+34-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:18:9-35
+35        android:usesCleartextTraffic="false" >
+35-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:19:9-45
+36        <activity
+36-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:21:9-43:20
+37            android:name="com.custom.tvlauncher.MainActivity"
+37-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:22:13-41
+38            android:banner="@drawable/tv_banner"
+38-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:23:13-49
+39            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|smallestScreenSize|density|layoutDirection|locale"
+39-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:24:13-164
+40            android:exported="true"
+40-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:25:13-36
+41            android:hardwareAccelerated="true"
+41-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:26:13-47
+42            android:launchMode="singleTask"
+42-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:27:13-44
+43            android:screenOrientation="landscape"
+43-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:28:13-50
+44            android:stateNotNeeded="true"
+44-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:29:13-42
+45            android:theme="@style/Theme.AppCompat.NoActionBar" >
+45-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:30:13-63
+46            <intent-filter>
+46-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:32:13-36:29
+47                <action android:name="android.intent.action.MAIN" />
+47-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:33:17-69
+47-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:33:25-66
+48
+49                <category android:name="android.intent.category.HOME" />
+49-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:34:17-73
+49-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:34:27-70
+50                <category android:name="android.intent.category.DEFAULT" />
+50-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:35:17-76
+50-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:35:27-73
+51            </intent-filter>
+52            <intent-filter>
+52-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:38:13-42:29
+53                <action android:name="android.intent.action.MAIN" />
+53-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:33:17-69
+53-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:33:25-66
+54
+55                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+55-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:40:17-86
+55-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:40:27-83
+56                <category android:name="android.intent.category.DEFAULT" />
+56-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:35:17-76
+56-->C:\Users\Syailendra Abhipraya\Documents\braviaui\app\src\main\AndroidManifest.xml:35:27-73
+57            </intent-filter>
+58        </activity>
+59
+60        <provider
+60-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Syailendra Abhipraya\.gradle\caches\transforms-3\40af677edc9e981bf1ec9bb11c8b1d32\transformed\emoji2-1.2.0\AndroidManifest.xml:24:9-32:20
+61            android:name="androidx.startup.InitializationProvider"
+61-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Syailendra Abhipraya\.gradle\caches\transforms-3\40af677edc9e981bf1ec9bb11c8b1d32\transformed\emoji2-1.2.0\AndroidManifest.xml:25:13-67
+62            android:authorities="com.custom.tvlauncher.androidx-startup"
+62-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Syailendra Abhipraya\.gradle\caches\transforms-3\40af677edc9e981bf1ec9bb11c8b1d32\transformed\emoji2-1.2.0\AndroidManifest.xml:26:13-68
+63            android:exported="false" >
+63-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Syailendra Abhipraya\.gradle\caches\transforms-3\40af677edc9e981bf1ec9bb11c8b1d32\transformed\emoji2-1.2.0\AndroidManifest.xml:27:13-37
+64            <meta-data
+64-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Syailendra Abhipraya\.gradle\caches\transforms-3\40af677edc9e981bf1ec9bb11c8b1d32\transformed\emoji2-1.2.0\AndroidManifest.xml:29:13-31:52
+65                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+65-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Syailendra Abhipraya\.gradle\caches\transforms-3\40af677edc9e981bf1ec9bb11c8b1d32\transformed\emoji2-1.2.0\AndroidManifest.xml:30:17-75
+66                android:value="androidx.startup" />
+66-->[androidx.emoji2:emoji2:1.2.0] C:\Users\Syailendra Abhipraya\.gradle\caches\transforms-3\40af677edc9e981bf1ec9bb11c8b1d32\transformed\emoji2-1.2.0\AndroidManifest.xml:31:17-49
+67            <meta-data
+67-->[androidx.lifecycle:lifecycle-process:2.4.1] C:\Users\Syailendra Abhipraya\.gradle\caches\transforms-3\4b8f05b04d1415b92185bf8ed00c3550\transformed\lifecycle-process-2.4.1\AndroidManifest.xml:31:13-33:52
+68                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+68-->[androidx.lifecycle:lifecycle-process:2.4.1] C:\Users\Syailendra Abhipraya\.gradle\caches\transforms-3\4b8f05b04d1415b92185bf8ed00c3550\transformed\lifecycle-process-2.4.1\AndroidManifest.xml:32:17-78
+69                android:value="androidx.startup" />
+69-->[androidx.lifecycle:lifecycle-process:2.4.1] C:\Users\Syailendra Abhipraya\.gradle\caches\transforms-3\4b8f05b04d1415b92185bf8ed00c3550\transformed\lifecycle-process-2.4.1\AndroidManifest.xml:33:17-49
+70        </provider>
+71    </application>
+72
+73</manifest>
