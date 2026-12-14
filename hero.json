@@ -1,0 +1,29 @@
+[
+  {
+    "tag": "Movies",
+    "title": "Movie Night",
+    "sub": "Blockbusters, classics and fresh releases.",
+    "img": "",
+    "c1": "#6d28d9",
+    "c2": "#1e1b4b",
+    "pkg": "com.netflix.ninja"
+  },
+  {
+    "tag": "Series",
+    "title": "Binge Something New",
+    "sub": "Your next favorite show starts here.",
+    "img": "",
+    "c1": "#be123c",
+    "c2": "#3b0a1a",
+    "pkg": "com.amazon.amazonvideo.livingroom"
+  },
+  {
+    "tag": "Videos",
+    "title": "Trending Now",
+    "sub": "Creators and live streams.",
+    "img": "",
+    "c1": "#b91c1c",
+    "c2": "#2a0a0a",
+    "pkg": "com.google.android.youtube.tv"
+  }
+]
