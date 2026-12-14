@@ -5,230 +5,984 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>TV Launcher</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-html{height:100%;font-size:calc(100vw / 120)}
-body{position:relative;height:100%;overflow:hidden;color:#f5f6f8;background:#0b0d12;
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  --dur:160ms;--ease:cubic-bezier(0.22,1,0.36,1);--scroll:380ms;--sease:cubic-bezier(0.25,0.9,0.3,1);
-  --surface:rgba(28,30,36,0.94);--rim:rgba(255,255,255,0.12);--sheen:none;--spec:none;--cols:4}
-body[data-density="5"]{--cols:5}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
 
-/* ---------- Wallpapers (static, painted once) ---------- */
-body[data-theme="oled"]{background:#000}
-body[data-theme="slate"]{background:linear-gradient(160deg,#1c2231 0%,#11151f 55%,#090b11 100%)}
-body[data-theme="ocean"]{background:radial-gradient(90% 70% at 50% 115%,rgba(30,140,190,0.45),rgba(30,140,190,0) 70%),linear-gradient(175deg,#052a4a 0%,#063a63 40%,#021625 100%)}
-body[data-theme="aurora"]{background:radial-gradient(70% 60% at 15% 18%,rgba(52,211,153,0.34),rgba(52,211,153,0) 62%),radial-gradient(60% 55% at 88% 22%,rgba(129,140,248,0.38),rgba(129,140,248,0) 62%),radial-gradient(75% 60% at 50% 105%,rgba(244,114,182,0.26),rgba(244,114,182,0) 66%),#070a14}
+html {
+  height: 100%;
+  font-size: calc(100vw / 120);
+}
 
-/* ---------- Quality presets ---------- */
-body::before{content:"";position:fixed;top:-12%;left:-12%;right:-12%;bottom:-12%;z-index:-1;pointer-events:none;display:none;
-  background:radial-gradient(36% 34% at 28% 30%,rgba(120,170,255,0.32),rgba(120,170,255,0) 70%),radial-gradient(34% 32% at 74% 66%,rgba(255,140,210,0.26),rgba(255,140,210,0) 70%),radial-gradient(30% 30% at 62% 22%,rgba(90,230,200,0.2),rgba(90,230,200,0) 70%);
-  will-change:transform}
-body[data-quality="glass"]{--dur:240ms;--scroll:560ms;--sease:cubic-bezier(0.2,0.85,0.25,1);--surface:rgba(255,255,255,0.09);--rim:rgba(255,255,255,0.3);
-  --sheen:linear-gradient(155deg,rgba(255,255,255,0.26) 0%,rgba(255,255,255,0.07) 36%,rgba(255,255,255,0.02) 64%,rgba(255,255,255,0.15) 100%);
-  --spec:inset 0 1.5px 0 rgba(255,255,255,0.7),inset 0 -1.5px 0 rgba(255,255,255,0.2),inset 1.5px 0 0 rgba(255,255,255,0.26),inset -1.5px 0 0 rgba(255,255,255,0.12),inset 0 0 1.5rem rgba(255,255,255,0.08),0 1.25rem 2.5rem rgba(0,0,0,0.3)}
-body[data-quality="glass"]::before{display:block;animation:drift 40s ease-in-out infinite alternate}
-body[data-theme="oled"]::before{display:none}
-@keyframes drift{from{transform:translate3d(-3%,-2%,0)}to{transform:translate3d(3%,2%,0)}}
-@keyframes sheen{from{transform:translate3d(-110%,0,0);opacity:1}to{transform:translate3d(110%,0,0);opacity:0}}
+body {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  color: #f5f7fa;
+  background: #0b0e14;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  --dur: 135ms;
+  --scroll-dur: 170ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --cols: 4;
+  --panel-bg: rgba(22, 25, 34, 0.97);
+  --panel-rim: rgba(255, 255, 255, 0.14);
+  --tile-bg: rgba(255, 255, 255, 0.05);
+  --icon-bg: rgba(30, 34, 46, 0.94);
+}
 
-/* ---------- Top bar ---------- */
-#top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;height:10rem;padding:2.5rem 6rem 0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(0,0,0,0.6),rgba(0,0,0,0))}
-#clock{margin-right:auto;display:flex;flex-direction:column}
-#time{font-size:3.75rem;font-weight:600;line-height:1.05;letter-spacing:-0.01em}
-#date{margin-top:0.25rem;font-size:1.625rem;opacity:0.7}
-#pill{margin-right:2rem;padding:0.5rem 1.5rem;border-radius:2rem;font-size:1.25rem;font-weight:600;color:#9fd0ff;
-  background:rgba(80,160,255,0.16);border:1px solid rgba(120,185,255,0.4);opacity:0;transition:opacity var(--dur) var(--ease)}
-#pill.show{opacity:1}
+body[data-density="5"] { --cols: 5; }
+body[data-quality="glass"] {
+  --dur: 180ms;
+  --scroll-dur: 200ms;
+  --panel-bg: rgba(20, 24, 34, 0.78);
+  --panel-rim: rgba(255, 255, 255, 0.28);
+  --tile-bg: rgba(255, 255, 255, 0.075);
+  --icon-bg: rgba(36, 40, 54, 0.76);
+}
 
-/* ---------- Focusable surfaces ---------- */
-.tile,.gear,#hero{background-color:var(--surface);background-image:var(--sheen);border:1px solid var(--rim);box-shadow:var(--spec)}
-.gear{position:relative;width:4.5rem;height:4.5rem;border-radius:50%;pointer-events:auto;
-  transform:translate3d(0,0,0) scale(1);transition:transform var(--dur) var(--ease);will-change:transform}
-.gear::before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background-repeat:no-repeat;background-position:center;background-size:52%;
-  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z'/%3E%3C/svg%3E")}
-.gear.focus{transform:translate3d(0,0,0) scale(1.07)}
+/* ---------- Wallpapers ---------- */
+body[data-theme="oled"] {
+  background: #000000;
+}
+body[data-theme="slate"] {
+  background:
+    radial-gradient(75% 65% at 18% 0%, rgba(76, 98, 152, 0.32), rgba(18, 22, 34, 0) 70%),
+    radial-gradient(60% 60% at 95% 100%, rgba(44, 62, 102, 0.26), rgba(10, 13, 20, 0) 72%),
+    linear-gradient(155deg, #1b2234 0%, #0f1420 55%, #07090f 100%);
+}
+body[data-theme="ocean"] {
+  background:
+    radial-gradient(80% 68% at 80% 105%, rgba(20, 138, 198, 0.44), rgba(6, 42, 70, 0) 70%),
+    radial-gradient(65% 58% at 10% 0%, rgba(28, 108, 160, 0.38), rgba(2, 26, 46, 0) 70%),
+    linear-gradient(160deg, #063252 0%, #04223b 52%, #021220 100%);
+}
+body[data-theme="aurora"] {
+  background:
+    radial-gradient(65% 55% at 14% 16%, rgba(42, 198, 152, 0.3), rgba(42, 198, 152, 0) 68%),
+    radial-gradient(65% 55% at 86% 18%, rgba(108, 124, 236, 0.36), rgba(108, 124, 236, 0) 68%),
+    radial-gradient(70% 58% at 50% 106%, rgba(212, 84, 162, 0.26), rgba(212, 84, 162, 0) 70%),
+    linear-gradient(165deg, #0e1428 0%, #080c18 56%, #04060c 100%);
+}
 
-#scroller{position:absolute;top:0;left:0;right:0;padding:9.5rem 0 6rem;transform:translate3d(0,0,0);
-  transition:transform var(--scroll) var(--sease);will-change:transform}
+@keyframes sheenSweep {
+  from { transform: translate3d(-150%, 0, 0); opacity: 0; }
+  35%  { opacity: 0.78; }
+  to   { transform: translate3d(150%, 0, 0); opacity: 0; }
+}
 
-/* Hero banner */
-#hero{position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:25rem;margin:0 6rem 2.5rem;padding:0 4rem 3.25rem;
-  border-radius:1.75rem;overflow:hidden;background:linear-gradient(120deg,#334155,#0f172a);
-  transform:translate3d(0,0,0) scale(1);transition:transform var(--dur) var(--ease);will-change:transform}
-#hero.focus{transform:translate3d(0,0,0) scale(1.02)}
-#himg{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 500ms linear}
-#hshade{position:absolute;top:0;left:0;right:0;bottom:0;
-  background:linear-gradient(90deg,rgba(0,0,0,0.78) 0%,rgba(0,0,0,0.38) 48%,rgba(0,0,0,0) 78%),linear-gradient(0deg,rgba(0,0,0,0.6) 0%,rgba(0,0,0,0) 55%)}
-#hero .t{position:relative;transition:opacity 180ms linear}
-#hero.swap .t{opacity:0}
-#htag{align-self:flex-start;margin-bottom:1rem;padding:0.25rem 1rem;border-radius:1rem;font-size:1.25rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;background:rgba(255,255,255,0.2)}
-#htitle{max-width:60rem;font-size:3.5rem;font-weight:700;line-height:1.1;letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#hsub{max-width:56rem;max-height:4.4rem;margin-top:0.75rem;overflow:hidden;font-size:1.625rem;line-height:1.35;opacity:0.85}
-#hbtn{align-self:flex-start;margin-top:1.5rem;padding:0.75rem 2rem;border-radius:2rem;font-size:1.5rem;font-weight:700;color:#111;background:#fff}
-#hdots{position:absolute;right:2.5rem;bottom:2rem;display:flex}
-#hdots i{display:block;width:0.75rem;height:0.75rem;margin-left:0.625rem;border-radius:50%;background:#fff;opacity:0.35;
-  transform:translate3d(0,0,0) scale(1);transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease)}
-#hdots i.on{opacity:1;transform:translate3d(0,0,0) scale(1.35)}
+/* ---------- Top Console + iOS Status Bar ---------- */
+#topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  height: 8.75rem;
+  padding: 1.75rem 5rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.68) 0%, rgba(0, 0, 0, 0.28) 60%, rgba(0, 0, 0, 0) 100%);
+}
 
-/* App grid */
-#grid{position:relative;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:2rem;padding:0 6rem}
-.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:15rem;padding:0 1.5rem;border-radius:1.25rem;overflow:hidden;
-  transform:translate3d(0,0,0) scale(1);transition:transform var(--dur) var(--ease);will-change:transform}
-body[data-density="5"] .tile{height:14rem}
-.tile img{display:block;width:6rem;height:6rem;border-radius:22%;transform:translate3d(0,0,0) scale(1);transition:transform var(--dur) var(--ease)}
-.tile span{max-width:100%;margin-top:1.25rem;font-size:1.625rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile[data-pin="1"] span::before{content:"\25CF\00a0";color:#ffd466}
-.tile.focus{transform:translate3d(0,0,0) scale(1.07)}
-.tile.lift{transform:translate3d(0,0,0) scale(1.12)}
-.tile::before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;border-radius:inherit;opacity:0;pointer-events:none;
-  background:linear-gradient(110deg,rgba(255,255,255,0) 32%,rgba(255,255,255,0.34) 50%,rgba(255,255,255,0) 68%)}
-body[data-quality="glass"] .tile.focus::before{animation:sheen 900ms cubic-bezier(0.22,1,0.36,1) 1 both}
-body[data-quality="glass"] .tile.focus img{transform:translate3d(0,-0.3rem,0) scale(1.1)}
+#clock-wrap {
+  display: flex;
+  flex-direction: column;
+}
 
-/* Focus ring: pre-rendered, toggled by opacity only */
-.tile::after,.gear::after,.row::after,#hero::after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;border:2px solid rgba(255,255,255,0.85);
-  border-radius:inherit;opacity:0;pointer-events:none;transition:opacity var(--dur) var(--ease)}
-.tile.focus::after,.gear.focus::after,.row.focus::after,#hero.focus::after{opacity:1}
-.tile.lift::after{border-color:#ffd466}
+#time {
+  font-size: 3.35rem;
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
 
-#empty{display:none;padding:4rem 6rem;font-size:2rem;opacity:0.6}
-#empty.show{display:block}
+#date {
+  margin-top: 0.28rem;
+  font-size: 1.38rem;
+  font-weight: 500;
+  color: rgba(235, 240, 250, 0.65);
+}
 
-/* ---------- Settings drawer ---------- */
-#scrim{position:fixed;top:0;left:0;right:0;bottom:0;z-index:10;background:rgba(0,0,0,0.55);opacity:0;visibility:hidden;
-  transition:opacity var(--dur) var(--ease),visibility 0s linear var(--dur)}
-#drawer{position:fixed;top:0;right:0;bottom:0;z-index:20;width:44rem;display:flex;flex-direction:column;padding:3rem 3rem 2.5rem;
-  background:rgba(20,22,28,0.97);border-left:1px solid rgba(255,255,255,0.12);
-  transform:translate3d(100%,0,0);visibility:hidden;transition:transform var(--dur) var(--ease),visibility 0s linear var(--dur)}
-body[data-quality="glass"] #drawer{background:rgba(14,16,22,0.92);box-shadow:inset 1px 0 0 rgba(255,255,255,0.3)}
-body.dopen #scrim{opacity:1;visibility:visible;transition:opacity var(--dur) var(--ease),visibility 0s}
-body.dopen #drawer{transform:translate3d(0,0,0);visibility:visible;transition:transform var(--dur) var(--ease),visibility 0s}
-#dtitle{margin-bottom:1.5rem;font-size:2.25rem;font-weight:600}
-.row{position:relative;display:flex;align-items:center;justify-content:space-between;height:3.75rem;margin-bottom:0.5rem;padding:0 1.5rem;
-  border-radius:1rem;background-color:rgba(255,255,255,0.07);font-size:1.5rem}
-.row>*{position:relative}
-.row::before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;border-radius:inherit;background:#fff;opacity:0;transition:opacity var(--dur) var(--ease)}
-.row.focus::before{opacity:0.14}
-.row .v{color:#8ab4ff;font-weight:600}
-.row.focus .v::before{content:"\2039\00a0\00a0"}
-.row.focus .v::after{content:"\00a0\00a0\203A"}
-.row.act{justify-content:flex-start}
-.row[data-act="rollback"]{color:#ffb4a8}
-#info{margin-top:auto;font-size:1.25rem;line-height:1.5;opacity:0.75;white-space:pre-line}
+#status-pill {
+  display: flex;
+  align-items: center;
+  padding: 0.42rem;
+  border-radius: 999px;
+  pointer-events: auto;
+  background: rgba(24, 28, 38, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+body[data-quality="glass"] #status-pill {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+  border-color: rgba(255, 255, 255, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 0.75rem 2rem rgba(0, 0, 0, 0.25);
+}
+
+.badge-chip {
+  display: none;
+  align-items: center;
+  height: 3.25rem;
+  padding: 0 1.25rem;
+  margin-right: 0.45rem;
+  border-radius: 999px;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+#filter-badge.show {
+  display: flex;
+  color: rgba(235, 242, 255, 0.85);
+  background: rgba(255, 255, 255, 0.08);
+}
+#update-pill.show {
+  display: flex;
+  color: #bfe0ff;
+  background: rgba(64, 156, 255, 0.22);
+  border: 1px solid rgba(120, 190, 255, 0.42);
+}
+
+#gear {
+  position: relative;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: transform var(--dur) var(--ease);
+}
+body[data-quality="glass"] #gear {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.06));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48);
+}
+#gear::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 54%;
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath d='M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z'/%3E%3C/svg%3E");
+}
+#gear::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  right: -3px;
+  bottom: -3px;
+  border-radius: 50%;
+  border: 2.5px solid #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur) var(--ease);
+}
+#gear.focus {
+  transform: translate3d(0, 0, 0) scale(1.12);
+}
+#gear.focus::after {
+  opacity: 1;
+}
+
+/* ---------- Main Scroller ---------- */
+#scroller {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 9.5rem 0 5.5rem;
+  transform: translate3d(0, 0, 0);
+  transition: transform var(--scroll-dur) var(--ease);
+  will-change: transform;
+}
+
+/* ---------- Console Spotlight Hero ---------- */
+#hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 19.5rem;
+  margin: 0 5rem 2.25rem;
+  padding: 0 3.25rem 2.35rem;
+  border-radius: 2rem;
+  overflow: hidden;
+  cursor: pointer;
+  background: linear-gradient(125deg, #2b3a55, #121826);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: transform var(--dur) var(--ease);
+}
+body[data-hero="0"] #hero {
+  display: none;
+}
+body[data-quality="glass"] #hero {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1rem 2.5rem rgba(0, 0, 0, 0.28);
+}
+#hero::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: inherit;
+  border: 2.5px solid rgba(255, 255, 255, 0.92);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur) var(--ease);
+}
+#hero.focus {
+  transform: translate3d(0, 0, 0) scale(1.018);
+}
+#hero.focus::after {
+  opacity: 1;
+}
+
+#himg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  opacity: 0;
+  transition: opacity 220ms linear;
+}
+#hshade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background:
+    linear-gradient(90deg, rgba(6, 9, 15, 0.92) 0%, rgba(6, 9, 15, 0.62) 44%, rgba(6, 9, 15, 0.14) 84%),
+    linear-gradient(0deg, rgba(6, 9, 15, 0.78) 0%, rgba(6, 9, 15, 0) 58%);
+}
+#hero .ht {
+  position: relative;
+  z-index: 1;
+  transition: opacity 160ms linear;
+}
+#hero.swap .ht {
+  opacity: 0;
+}
+#htag {
+  align-self: flex-start;
+  margin-bottom: 0.7rem;
+  padding: 0.28rem 0.95rem;
+  border-radius: 999px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+#htitle {
+  max-width: 62rem;
+  font-size: 2.85rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#hsub {
+  max-width: 56rem;
+  max-height: 3.7rem;
+  margin-top: 0.5rem;
+  overflow: hidden;
+  font-size: 1.38rem;
+  line-height: 1.35;
+  color: rgba(240, 244, 252, 0.82);
+}
+#hbtn {
+  align-self: flex-start;
+  margin-top: 1.15rem;
+  padding: 0.62rem 1.65rem;
+  border-radius: 999px;
+  font-size: 1.28rem;
+  font-weight: 700;
+  color: #0e1118;
+  background: #ffffff;
+}
+#hdots {
+  position: absolute;
+  right: 2.5rem;
+  bottom: 1.75rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+}
+#hdots i {
+  display: block;
+  width: 0.65rem;
+  height: 0.65rem;
+  margin-left: 0.55rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease);
+}
+#hdots i.on {
+  background: #ffffff;
+  transform: translate3d(0, 0, 0) scale(1.38);
+}
+
+/* ---------- Library Header ---------- */
+#section-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 5rem 1.25rem;
+}
+#section-title {
+  font-size: 1.65rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: rgba(255, 255, 255, 0.92);
+}
+#section-count {
+  margin-left: 0.6rem;
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: rgba(235, 240, 250, 0.45);
+}
+#section-hint {
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: rgba(235, 240, 250, 0.48);
+}
+
+/* ---------- iOS + Console App Grid ---------- */
+#grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-gap: 1.75rem 1.5rem;
+  gap: 1.75rem 1.5rem;
+  padding: 0 5rem;
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 15.25rem;
+  padding: 1.15rem 1rem 0.95rem;
+  border-radius: 1.85rem;
+  cursor: pointer;
+  background: var(--tile-bg);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: transform var(--dur) var(--ease);
+}
+body[data-density="5"] .tile {
+  height: 13.75rem;
+  padding: 0.95rem 0.75rem 0.85rem;
+  border-radius: 1.65rem;
+}
+body[data-quality="glass"] .tile {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.025));
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 0.5rem 1.5rem rgba(0, 0, 0, 0.16);
+}
+
+.tile::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: inherit;
+  border: 2.5px solid rgba(255, 255, 255, 0.95);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur) var(--ease);
+}
+body[data-quality="glass"] .tile::after {
+  box-shadow: 0 0.85rem 2.2rem rgba(90, 160, 255, 0.34), inset 0 0 1.25rem rgba(255, 255, 255, 0.14);
+}
+
+.tile.focus {
+  transform: translate3d(0, -0.35rem, 0) scale(1.06);
+  z-index: 2;
+}
+.tile.focus::after {
+  opacity: 1;
+}
+.tile.lift {
+  transform: translate3d(0, -0.5rem, 0) scale(1.1);
+  z-index: 3;
+}
+.tile.lift::after {
+  border-color: #ffd466;
+  opacity: 1;
+}
+
+.icon-wrap {
+  position: relative;
+  width: 8.25rem;
+  height: 8.25rem;
+  border-radius: 24%;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--icon-bg);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+body[data-density="5"] .icon-wrap {
+  width: 7rem;
+  height: 7rem;
+}
+body[data-quality="glass"] .icon-wrap {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 0.6rem 1.4rem rgba(0, 0, 0, 0.26);
+}
+
+.icon-wrap img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Liquid glass specular sweep */
+.icon-wrap::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(112deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  transform: translate3d(-150%, 0, 0);
+}
+body[data-quality="glass"] .tile.focus .icon-wrap::before {
+  animation: sheenSweep 260ms var(--ease) 1 both;
+}
+
+.pin-dot {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  width: 0.72rem;
+  height: 0.72rem;
+  border-radius: 50%;
+  display: none;
+  background: #ffd466;
+  border: 1.5px solid rgba(12, 16, 24, 0.85);
+}
+.tile[data-pin="1"] .pin-dot {
+  display: block;
+}
+
+.tile-lbl {
+  width: 100%;
+  margin-top: 0.95rem;
+  font-size: 1.38rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  color: rgba(240, 244, 252, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body[data-density="5"] .tile-lbl {
+  margin-top: 0.8rem;
+  font-size: 1.28rem;
+}
+.tile.focus .tile-lbl {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+#empty {
+  display: none;
+  padding: 4rem 5rem;
+  font-size: 1.85rem;
+  color: rgba(235, 240, 250, 0.58);
+}
+#empty.show {
+  display: block;
+}
+
+/* ---------- iOS Inset Settings Drawer ---------- */
+#scrim {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  background: rgba(0, 0, 0, 0.52);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur) var(--ease), visibility 0s linear var(--dur);
+}
+
+#drawer {
+  position: fixed;
+  top: 1.75rem;
+  right: 1.75rem;
+  bottom: 1.75rem;
+  z-index: 20;
+  width: 43rem;
+  max-width: calc(100vw - 3.5rem);
+  display: flex;
+  flex-direction: column;
+  padding: 2.25rem 2.25rem 2rem;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  border-radius: 2rem;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-rim);
+  transform: translate3d(calc(100% + 3rem), 0, 0);
+  visibility: hidden;
+  transition: transform var(--dur) var(--ease), visibility 0s linear var(--dur);
+}
+#drawer::-webkit-scrollbar {
+  display: none;
+}
+body[data-quality="glass"] #drawer {
+  background: linear-gradient(148deg, rgba(38, 44, 62, 0.76), rgba(16, 20, 30, 0.84));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 1.5rem 3.5rem rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+body.dopen #scrim {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--dur) var(--ease), visibility 0s;
+}
+body.dopen #drawer {
+  transform: translate3d(0, 0, 0);
+  visibility: visible;
+  transition: transform var(--dur) var(--ease), visibility 0s;
+}
+
+#dtitle {
+  flex-shrink: 0;
+  margin-bottom: 1.35rem;
+  font-size: 2.1rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.s-section-label {
+  flex-shrink: 0;
+  margin: 0.4rem 0 0.5rem 0.85rem;
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(235, 240, 250, 0.48);
+}
+
+.s-group {
+  flex-shrink: 0;
+  margin-bottom: 1.2rem;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.065);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.65rem;
+  padding: 0.65rem 1.25rem;
+  cursor: pointer;
+  font-size: 1.3rem;
+}
+.s-group .row + .row {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur) var(--ease);
+}
+.row.focus::before {
+  opacity: 0.13;
+}
+.row::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border: 2px solid rgba(110, 190, 255, 0.9);
+  border-radius: 0.25rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur) var(--ease);
+}
+.row.focus::after {
+  opacity: 1;
+}
+.row > * {
+  position: relative;
+  z-index: 1;
+}
+.row .l {
+  font-weight: 500;
+}
+.row .r {
+  display: flex;
+  align-items: center;
+}
+.row .v {
+  font-size: 1.18rem;
+  font-weight: 500;
+  color: rgba(235, 240, 250, 0.62);
+}
+.row.focus .v {
+  color: #66d4ff;
+}
+.row .chev {
+  display: block;
+  width: 0.65rem;
+  height: 0.65rem;
+  margin-left: 0.55rem;
+  border-top: 2px solid rgba(235, 240, 250, 0.45);
+  border-right: 2px solid rgba(235, 240, 250, 0.45);
+  transform: rotate(45deg);
+}
+.row.focus .chev {
+  border-color: #66d4ff;
+}
+
+/* iOS Toggle Switch */
+.switch {
+  position: relative;
+  width: 3.35rem;
+  height: 1.9rem;
+  border-radius: 999px;
+  background: rgba(120, 125, 140, 0.42);
+  transition: background-color var(--dur) var(--ease);
+}
+.switch::before {
+  content: "";
+  position: absolute;
+  top: 0.18rem;
+  left: 0.18rem;
+  width: 1.54rem;
+  height: 1.54rem;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  transform: translate3d(0, 0, 0);
+  transition: transform var(--dur) var(--ease);
+}
+.row[data-on="1"] .switch {
+  background: #34c759;
+}
+.row[data-on="1"] .switch::before {
+  transform: translate3d(1.45rem, 0, 0);
+}
+
+.row.act {
+  justify-content: flex-start;
+  font-weight: 500;
+}
+.row[data-act="rollback"] {
+  color: #ff6961;
+}
+
+#info {
+  flex-shrink: 0;
+  margin-top: auto;
+  padding: 0.85rem 0.5rem 0.25rem;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: rgba(235, 240, 250, 0.54);
+  white-space: pre-line;
+}
+
+/* ---------- Long-press Context Menu ---------- */
+#menu {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 25;
+  width: 36rem;
+  max-width: calc(100vw - 4rem);
+  padding: 1.5rem;
+  border-radius: 1.75rem;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-rim);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(-50%, -46%, 0) scale(0.95);
+  transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease), visibility 0s linear var(--dur);
+}
+body[data-quality="glass"] #menu {
+  background: linear-gradient(148deg, rgba(40, 46, 66, 0.82), rgba(18, 22, 34, 0.88));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1.5rem 3.5rem rgba(0, 0, 0, 0.48);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+#menu.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(-50%, -50%, 0) scale(1);
+  transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease), visibility 0s;
+}
+
+#mhead {
+  display: flex;
+  align-items: center;
+  padding: 0.15rem 0.35rem 1.1rem;
+}
+#micon {
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-right: 1rem;
+  border-radius: 24%;
+  background: var(--icon-bg);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  object-fit: contain;
+  flex-shrink: 0;
+}
+#mtitle {
+  font-size: 1.55rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#mlist {
+  border-radius: 1.15rem;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.065);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+#mlist .row + .row {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+#mlist .row[data-mact="cancel"] {
+  color: #ff6961;
+}
 
 /* ---------- Toast ---------- */
-#toast{position:fixed;left:50%;bottom:4rem;z-index:30;max-width:90vw;padding:1rem 2.25rem;border-radius:2rem;font-size:1.5rem;white-space:nowrap;
-  background:rgba(28,30,36,0.96);border:1px solid rgba(255,255,255,0.14);pointer-events:none;
-  opacity:0;transform:translate3d(-50%,2rem,0);transition:transform var(--dur) var(--ease),opacity var(--dur) var(--ease)}
-#toast.show{opacity:1;transform:translate3d(-50%,0,0)}
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 3.25rem;
+  z-index: 30;
+  max-width: 90vw;
+  padding: 0.9rem 2rem;
+  border-radius: 999px;
+  font-size: 1.35rem;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  background: rgba(24, 28, 38, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  opacity: 0;
+  transform: translate3d(-50%, 1.75rem, 0);
+  transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease);
+}
+body[data-quality="glass"] #toast {
+  background: rgba(30, 36, 52, 0.78);
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0.85rem 2.25rem rgba(0, 0, 0, 0.34);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+#toast.show {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
+}
 
-/* ---------- Long-press menu ---------- */
-#menu{position:fixed;left:50%;top:50%;z-index:25;width:36rem;padding:1.5rem;border-radius:1.75rem;background:rgba(24,26,34,0.97);border:1px solid rgba(255,255,255,0.16);
-  opacity:0;visibility:hidden;transform:translate3d(-50%,-46%,0) scale(0.96);
-  transition:transform var(--dur) var(--ease),opacity var(--dur) var(--ease),visibility 0s linear var(--dur)}
-#menu.show{opacity:1;visibility:visible;transform:translate3d(-50%,-50%,0) scale(1);
-  transition:transform var(--dur) var(--ease),opacity var(--dur) var(--ease),visibility 0s}
-#menu .row:last-child{margin-bottom:0}
-#mtitle{padding:0 0.5rem 1rem;font-size:1.75rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-/* ---------- Liquid Glass surfaces (fallback: translucent, no blur) ---------- */
-body[data-quality="glass"] #scrim{background:rgba(0,0,0,0.35)}
-body[data-quality="glass"] #drawer{top:2rem;right:2rem;bottom:2rem;width:42rem;padding:2.5rem 2.5rem 2rem;border-radius:2.25rem;
-  background:linear-gradient(160deg,rgba(64,72,100,0.74),rgba(20,22,32,0.88));border:1px solid rgba(255,255,255,0.3);
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,0.55),inset 0 -1px 0 rgba(255,255,255,0.15),0 2rem 5rem rgba(0,0,0,0.5);
-  transform:translate3d(calc(100% + 3rem),0,0)}
-body.dopen[data-quality="glass"] #drawer{transform:translate3d(0,0,0)}
-body[data-quality="glass"] #menu{background:linear-gradient(160deg,rgba(64,72,100,0.8),rgba(20,22,32,0.92));border:1px solid rgba(255,255,255,0.3);
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,0.55),0 2rem 5rem rgba(0,0,0,0.5)}
-body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rgba(255,255,255,0.3);box-shadow:inset 0 1px 0 rgba(255,255,255,0.45)}
-
-/* ---------- Liquid Glass blur: only where backdrop-filter exists (Chromium 76+) ---------- */
-@supports ((backdrop-filter: blur(18px)) or (-webkit-backdrop-filter: blur(18px))){
-  body[data-quality="glass"] #drawer{background:linear-gradient(160deg,rgba(255,255,255,0.22),rgba(255,255,255,0.06) 42%,rgba(255,255,255,0.12));
-    -webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8)}
-  body[data-quality="glass"] #menu{background:linear-gradient(160deg,rgba(255,255,255,0.22),rgba(255,255,255,0.06) 45%,rgba(255,255,255,0.12));
-    -webkit-backdrop-filter:blur(26px) saturate(1.8);backdrop-filter:blur(26px) saturate(1.8)}
-  body[data-quality="glass"] #toast{background:rgba(255,255,255,0.14);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6)}
-  body[data-quality="glass"] #pill{-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+@media (max-width: 720px) {
+  #topbar, #section-bar, #grid { padding-left: 2rem; padding-right: 2rem; }
+  #hero { margin-left: 2rem; margin-right: 2rem; }
+  #drawer { top: 1rem; right: 1rem; bottom: 1rem; left: 1rem; width: auto; max-width: none; }
 }
 </style>
 </head>
-<body data-quality="performance" data-theme="slate" data-density="4" data-clock="12" data-hide-non-tv="0" data-sound="1">
-<div id="top">
-  <div id="clock"><span id="time"></span><span id="date"></span></div>
-  <div id="pill"></div>
-  <div id="gear" class="gear"></div>
-</div>
-<div id="scroller">
-  <div id="hero">
-    <img id="himg" alt="">
-    <div id="hshade"></div>
-    <div id="htag" class="t"></div>
-    <div id="htitle" class="t"></div>
-    <div id="hsub" class="t"></div>
-    <div id="hbtn" class="t"></div>
-    <div id="hdots"></div>
+<body data-quality="performance" data-theme="slate" data-hero="1" data-density="4" data-clock="12" data-hide-non-tv="0" data-sound="1">
+
+  <header id="topbar">
+    <div id="clock-wrap">
+      <div id="time"></div>
+      <div id="date"></div>
+    </div>
+    <div id="status-pill">
+      <div id="filter-badge" class="badge-chip">TV Apps Only</div>
+      <div id="update-pill" class="badge-chip"></div>
+      <div id="gear" aria-label="Settings"></div>
+    </div>
+  </header>
+
+  <main id="scroller">
+    <section id="hero">
+      <img id="himg" alt="">
+      <div id="hshade"></div>
+      <div id="htag" class="ht"></div>
+      <div id="htitle" class="ht"></div>
+      <div id="hsub" class="ht"></div>
+      <div id="hbtn" class="ht"></div>
+      <div id="hdots"></div>
+    </section>
+
+    <div id="section-bar">
+      <div><span id="section-title">Apps</span><span id="section-count"></span></div>
+      <div id="section-hint">OK Launch &middot; Hold OK Options</div>
+    </div>
+
+    <section id="grid"></section>
+    <div id="empty"></div>
+  </main>
+
+  <div id="scrim"></div>
+
+  <aside id="drawer">
+    <div id="dtitle">Launcher Settings</div>
+
+    <div class="s-section-label">Appearance</div>
+    <div class="s-group">
+      <div class="row" data-opt="quality"><span class="l">Visual Quality</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
+      <div class="row" data-opt="theme"><span class="l">Wallpaper</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
+    </div>
+
+    <div class="s-section-label">Layout &amp; Audio</div>
+    <div class="s-group">
+      <div class="row" data-opt="hero"><span class="l">Spotlight Banner</span><span class="r"><span class="switch"></span></span></div>
+      <div class="row" data-opt="heroFeed"><span class="l">Spotlight Content</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
+      <div class="row" data-opt="density"><span class="l">Grid Density</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
+      <div class="row" data-opt="clock"><span class="l">Clock Format</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
+      <div class="row" data-opt="hideNonTv"><span class="l">Hide Non-TV Apps</span><span class="r"><span class="switch"></span></span></div>
+      <div class="row" data-opt="sound"><span class="l">Sound Effects</span><span class="r"><span class="switch"></span></span></div>
+    </div>
+
+    <div class="s-section-label">System</div>
+    <div class="s-group">
+      <div class="row act" data-act="reload"></div>
+      <div class="row act" data-act="rollback"></div>
+      <div class="row act" data-act="settings"></div>
+    </div>
+
+    <div id="info"></div>
+  </aside>
+
+  <div id="menu">
+    <div id="mhead">
+      <img id="micon" alt="">
+      <div id="mtitle"></div>
+    </div>
+    <div id="mlist">
+      <div class="row act" data-mact="move">Move app</div>
+      <div class="row act" data-mact="pin">Pin to front</div>
+      <div class="row act" data-mact="cancel">Cancel</div>
+    </div>
   </div>
-  <div id="grid"></div>
-  <div id="empty"></div>
-</div>
-<div id="scrim"></div>
-<div id="drawer">
-  <div id="dtitle">Launcher Settings</div>
-  <div class="row" data-opt="quality"><span class="l">Visual Quality</span><span class="v"></span></div>
-  <div class="row" data-opt="theme"><span class="l">Wallpaper</span><span class="v"></span></div>
-  <div class="row" data-opt="density"><span class="l">Grid Density</span><span class="v"></span></div>
-  <div class="row" data-opt="clock"><span class="l">Clock Format</span><span class="v"></span></div>
-  <div class="row" data-opt="hideNonTv"><span class="l">Hide Non-TV Apps</span><span class="v"></span></div>
-  <div class="row" data-opt="sound"><span class="l">Sound Effects</span><span class="v"></span></div>
-  <div class="row act" data-act="reload"></div>
-  <div class="row act" data-act="rollback"></div>
-  <div class="row act" data-act="settings"></div>
-  <div id="info"></div>
-</div>
-<div id="toast"></div>
-<div id="menu">
-  <div id="mtitle"></div>
-  <div class="row act">Move app</div>
-  <div class="row act"></div>
-  <div class="row act">Cancel</div>
-</div>
+
+  <div id="toast"></div>
 
 <script>
 (function () {
   'use strict';
 
-  var LONG_PRESS_MS = 550, HERO_MS = 9000, TMDB_KEY = '';
-  var HERO_URL = "";
+  var LONG_PRESS_MS = 550;
+  var HERO_MS = 9000;
+  var TMDB_KEY = '';
+  var HERO_URL = '';
   var BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
-  var doc = document, body = doc.body;
+
+  var doc = document;
+  var body = doc.body;
   function byId(id) { return doc.getElementById(id); }
 
-  var timeEl = byId('time'), dateEl = byId('date'), pillEl = byId('pill'), gearEl = byId('gear');
-  var gridEl = byId('grid'), emptyEl = byId('empty'), drawerEl = byId('drawer');
-  var infoEl = byId('info'), toastEl = byId('toast'), scrimEl = byId('scrim');
-  var rowEls = Array.prototype.slice.call(drawerEl.querySelectorAll('.row'));
+  var timeEl = byId('time');
+  var dateEl = byId('date');
+  var filterBadgeEl = byId('filter-badge');
+  var pillEl = byId('update-pill');
+  var gearEl = byId('gear');
+  var scrollEl = byId('scroller');
+  var heroEl = byId('hero');
+  var himgEl = byId('himg');
+  var htagEl = byId('htag');
+  var htitleEl = byId('htitle');
+  var hsubEl = byId('hsub');
+  var hbtnEl = byId('hbtn');
+  var hdotsEl = byId('hdots');
+  var countEl = byId('section-count');
+  var gridEl = byId('grid');
+  var emptyEl = byId('empty');
+  var scrimEl = byId('scrim');
+  var drawerEl = byId('drawer');
+  var infoEl = byId('info');
+  var toastEl = byId('toast');
+  var menuEl = byId('menu');
+  var miconEl = byId('micon');
+  var mtitleEl = byId('mtitle');
+
+  var drawerRows = Array.prototype.slice.call(drawerEl.querySelectorAll('.row'));
+  var menuRows = Array.prototype.slice.call(menuEl.querySelectorAll('.row'));
 
   /* ------------------------------------------------------------------ */
-  /* Storage helpers (never throw)                                      */
+  /* Storage                                                            */
   /* ------------------------------------------------------------------ */
   var store = {
     getRaw: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
     setRaw: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} },
     getJson: function (k, fb) {
-      try { var r = window.localStorage.getItem(k); return r === null ? fb : JSON.parse(r); } catch (e) { return fb; }
+      try {
+        var r = window.localStorage.getItem(k);
+        return r === null ? fb : JSON.parse(r);
+      } catch (e) { return fb; }
     },
     setJson: function (k, v) { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
 
   /* ------------------------------------------------------------------ */
-  /* Bridge (real TvBridge or browser mock)                             */
+  /* Native Bridge / Mock                                               */
   /* ------------------------------------------------------------------ */
   var HAS = typeof window.TvBridge !== 'undefined';
   var B = HAS ? window.TvBridge : null;
+
   function call(name, arg) {
-    try { if (B && typeof B[name] === 'function') return arg === undefined ? B[name]() : B[name](arg); } catch (e) {}
+    try {
+      if (B && typeof B[name] === 'function') {
+        return arg === undefined ? B[name]() : B[name](arg);
+      }
+    } catch (e) {}
     return undefined;
   }
 
@@ -286,44 +1040,81 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
   /* ------------------------------------------------------------------ */
   /* Settings                                                           */
   /* ------------------------------------------------------------------ */
-  var OPTS = [
-    { key: 'quality', vals: [['performance', 'Performance'], ['glass', 'Liquid Glass']] },
-    { key: 'theme', vals: [['oled', 'OLED Pitch Black'], ['slate', 'Midnight Slate'], ['ocean', 'Deep Ocean Gradient'], ['aurora', 'Ambient Aurora']] },
-    { key: 'density', vals: [['4', '4 Columns (Large)'], ['5', '5 Columns (Compact)']] },
-    { key: 'clock', vals: [['12', '12-Hour'], ['24', '24-Hour']] },
-    { key: 'hideNonTv', vals: [['0', 'Off'], ['1', 'On']] },
-    { key: 'sound', vals: [['1', 'On'], ['0', 'Off']] }
-  ];
-  var DEFAULTS = { quality: 'performance', theme: 'slate', density: '4', clock: '12', hideNonTv: '0', sound: '1' };
-  var ATTR = { quality: 'data-quality', theme: 'data-theme', density: 'data-density', clock: 'data-clock', hideNonTv: 'data-hide-non-tv', sound: 'data-sound' };
-  var ACT_BASE = ['Reload UI Now', 'Rollback to Bundled UI', 'Open Sony Android Settings'];
-  var valEls = [];
-  for (var vi = 0; vi < OPTS.length; vi++) valEls.push(rowEls[vi].querySelector('.v'));
+  var OPTS = {
+    quality:   { attr: 'data-quality',     vals: [['performance', 'Performance'], ['glass', 'Liquid Glass']] },
+    theme:     { attr: 'data-theme',       vals: [['oled', 'OLED Pitch Black'], ['slate', 'Midnight Slate'], ['ocean', 'Deep Ocean'], ['aurora', 'Ambient Aurora']] },
+    hero:      { attr: 'data-hero',        vals: [['1', 'On'], ['0', 'Off']], isSwitch: true },
+    heroFeed:  { attr: 'data-hero-feed',   vals: [['live', 'Live Streaming'], ['static', 'App Highlights']] },
+    density:   { attr: 'data-density',     vals: [['4', '4 Columns (Large)'], ['5', '5 Columns (Compact)']] },
+    clock:     { attr: 'data-clock',       vals: [['12', '12-Hour'], ['24', '24-Hour']] },
+    hideNonTv: { attr: 'data-hide-non-tv', vals: [['0', 'Off'], ['1', 'On']], isSwitch: true },
+    sound:     { attr: 'data-sound',       vals: [['1', 'On'], ['0', 'Off']], isSwitch: true }
+  };
+  var DEFAULTS = {
+    quality: 'performance',
+    theme: 'slate',
+    hero: '1',
+    heroFeed: 'live',
+    density: '4',
+    clock: '12',
+    hideNonTv: '0',
+    sound: '1'
+  };
+  var ACT_BASE = {
+    reload: 'Reload UI Now',
+    rollback: 'Rollback to Bundled UI',
+    settings: 'Open Sony Android Settings'
+  };
 
-  function isValid(key, val) {
-    for (var i = 0; i < OPTS.length; i++) {
-      if (OPTS[i].key !== key) continue;
-      for (var j = 0; j < OPTS[i].vals.length; j++) if (OPTS[i].vals[j][0] === val) return true;
+  function isValidOpt(key, val) {
+    var o = OPTS[key];
+    if (!o) return false;
+    for (var i = 0; i < o.vals.length; i++) {
+      if (o.vals[i][0] === val) return true;
     }
     return false;
   }
+
   var saved = store.getJson('launcherSettings', {});
   var settings = {};
   for (var sk in DEFAULTS) {
     if (Object.prototype.hasOwnProperty.call(DEFAULTS, sk)) {
-      settings[sk] = (saved && isValid(sk, saved[sk])) ? saved[sk] : DEFAULTS[sk];
+      settings[sk] = (saved && isValidOpt(sk, saved[sk])) ? saved[sk] : DEFAULTS[sk];
     }
   }
+
   function applySettings() {
-    for (var k in ATTR) if (Object.prototype.hasOwnProperty.call(ATTR, k)) body.setAttribute(ATTR[k], settings[k]);
+    for (var k in OPTS) {
+      if (Object.prototype.hasOwnProperty.call(OPTS, k)) {
+        body.setAttribute(OPTS[k].attr, settings[k]);
+      }
+    }
+    if (settings.hideNonTv === '1') filterBadgeEl.classList.add('show');
+    else filterBadgeEl.classList.remove('show');
   }
-  function paintValues() {
-    for (var i = 0; i < OPTS.length; i++) {
-      var o = OPTS[i];
-      for (var j = 0; j < o.vals.length; j++) if (o.vals[j][0] === settings[o.key]) valEls[i].textContent = o.vals[j][1];
+
+  function paintSettingRows() {
+    for (var i = 0; i < drawerRows.length; i++) {
+      var r = drawerRows[i];
+      var key = r.getAttribute('data-opt');
+      if (!key || !OPTS[key]) continue;
+      var o = OPTS[key];
+      var cur = settings[key];
+      if (o.isSwitch) {
+        r.setAttribute('data-on', cur);
+      } else {
+        var vEl = r.querySelector('.v');
+        if (vEl) {
+          for (var j = 0; j < o.vals.length; j++) {
+            if (o.vals[j][0] === cur) { vEl.textContent = o.vals[j][1]; break; }
+          }
+        }
+      }
     }
   }
+
   function cols() { return settings.density === '5' ? 5 : 4; }
+  function heroEnabled() { return settings.hero === '1'; }
 
   /* ------------------------------------------------------------------ */
   /* State                                                              */
@@ -333,14 +1124,29 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
   if (Object.prototype.toString.call(pinned) !== '[object Array]') pinned = [];
   var order = store.getJson('appOrder', []);
   if (Object.prototype.toString.call(order) !== '[object Array]') order = [];
-  var idx = 0, zone = 'grid', backZone = 'grid', dIdx = 0, mIdx = 0, drawerOpen = false, moving = false;
-  var pending = 0, rbArmed = false, rbTimer = 0, toastTimer = 0, lastBack = 0, lastScan = 0;
-  var enterDown = false, enterHeld = false, enterTimer = 0;
-  var focEl = null, menuFoc = null, liftEl = null, tileMap = {}, scrollY = 0, lastTick = 0;
-  var heroEl = byId('hero'), himgEl = byId('himg'), htagEl = byId('htag'), htitleEl = byId('htitle');
-  var hsubEl = byId('hsub'), hbtnEl = byId('hbtn'), hdotsEl = byId('hdots');
-  var scrollEl = byId('scroller'), menuEl = byId('menu'), mtitleEl = byId('mtitle');
-  var menuRows = Array.prototype.slice.call(menuEl.querySelectorAll('.row'));
+
+  var idx = 0;
+  var zone = 'grid'; // 'hero' | 'grid' | 'gear' | 'drawer' | 'menu'
+  var backZone = 'grid';
+  var dIdx = 0;
+  var mIdx = 0;
+  var drawerOpen = false;
+  var moving = false;
+  var pending = 0;
+  var rbArmed = false;
+  var rbTimer = 0;
+  var toastTimer = 0;
+  var lastBack = 0;
+  var lastScan = 0;
+  var enterDown = false;
+  var enterHeld = false;
+  var enterTimer = 0;
+  var focEl = null;
+  var menuFoc = null;
+  var liftEl = null;
+  var tileMap = {};
+  var scrollY = 0;
+  var lastTick = 0;
 
   function isPinned(p) { return pinned.indexOf(p) !== -1; }
 
@@ -351,7 +1157,7 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, ms || 3500);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, ms || 3400);
   }
 
   /* ------------------------------------------------------------------ */
@@ -359,8 +1165,9 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
   /* ------------------------------------------------------------------ */
   var lastTime = '', lastDateKey = '';
   function fmtDate(d) {
-    try { return d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }); }
-    catch (e) {
+    try {
+      return d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+    } catch (e) {
       var W = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
       var M = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
       return W[d.getDay()] + ', ' + M[d.getMonth()] + ' ' + d.getDate();
@@ -381,45 +1188,96 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
   }
 
   /* ------------------------------------------------------------------ */
-  /* Tile pool + virtual grid                                           */
+  /* Loud Console WebAudio SFX (with compressor limiter)                */
   /* ------------------------------------------------------------------ */
-  /* Sound effects: tiny WebAudio synth, no asset files */
   var actx = null;
+  var sfxBus = null;
+
   function wakeAudio() {
     if (settings.sound !== '1') return;
     try {
-      if (!actx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) actx = new AC(); }
+      if (!actx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        actx = new AC();
+        var comp = actx.createDynamicsCompressor();
+        comp.threshold.value = -12;
+        comp.knee.value = 16;
+        comp.ratio.value = 6;
+        comp.attack.value = 0.002;
+        comp.release.value = 0.12;
+        var master = actx.createGain();
+        master.gain.value = 1.15;
+        master.connect(comp);
+        comp.connect(actx.destination);
+        sfxBus = master;
+      }
       if (actx && actx.state === 'suspended' && actx.resume) actx.resume();
-    } catch (e) { actx = null; }
+    } catch (e) {
+      actx = null;
+      sfxBus = null;
+    }
   }
+
   function tone(f1, f2, dur, vol, type, delay) {
-    if (settings.sound !== '1' || !actx) return;
+    if (settings.sound !== '1' || !actx || !sfxBus) return;
     try {
-      var t = actx.currentTime + (delay || 0), o = actx.createOscillator(), g = actx.createGain();
-      o.type = type || 'sine';
+      var t = actx.currentTime + (delay || 0);
+      var o = actx.createOscillator();
+      var g = actx.createGain();
+      o.type = type || 'triangle';
       o.frequency.setValueAtTime(f1, t);
-      o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+      o.frequency.exponentialRampToValueAtTime(Math.max(40, f2), t + dur);
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.connect(g);
-      g.connect(actx.destination);
+      g.connect(sfxBus);
       o.start(t);
       o.stop(t + dur + 0.03);
     } catch (e) {}
   }
+
   var SFX = {
-    move: function () { var n = Date.now(); if (n - lastTick < 50) return; lastTick = n; tone(1400, 1000, 0.05, 0.045, 'sine'); },
-    edge: function () { tone(200, 150, 0.09, 0.07, 'triangle'); },
-    select: function () { tone(620, 940, 0.09, 0.08, 'sine'); tone(940, 1400, 0.14, 0.06, 'sine', 0.07); },
-    back: function () { tone(760, 440, 0.1, 0.06, 'sine'); },
-    open: function () { tone(380, 760, 0.18, 0.07, 'sine'); tone(570, 1140, 0.18, 0.04, 'sine', 0.03); },
-    close: function () { tone(760, 380, 0.16, 0.06, 'sine'); },
-    toggle: function () { tone(900, 1250, 0.06, 0.06, 'triangle'); },
-    lift: function () { tone(500, 900, 0.1, 0.08, 'sine'); },
-    drop: function () { tone(900, 520, 0.12, 0.08, 'sine'); tone(520, 520, 0.08, 0.04, 'triangle', 0.09); }
+    move: function () {
+      var n = Date.now();
+      if (n - lastTick < 45) return;
+      lastTick = n;
+      tone(680, 420, 0.065, 0.45, 'triangle');
+      tone(1020, 760, 0.045, 0.2, 'sine');
+    },
+    edge: function () {
+      tone(175, 95, 0.11, 0.56, 'triangle');
+    },
+    select: function () {
+      tone(587, 880, 0.1, 0.52, 'triangle');
+      tone(880, 1318, 0.16, 0.46, 'sine', 0.06);
+    },
+    back: function () {
+      tone(620, 340, 0.11, 0.48, 'triangle');
+    },
+    open: function () {
+      tone(440, 660, 0.15, 0.44, 'sine');
+      tone(554, 880, 0.17, 0.36, 'triangle', 0.03);
+    },
+    close: function () {
+      tone(660, 392, 0.14, 0.45, 'sine');
+    },
+    toggle: function () {
+      tone(760, 1140, 0.075, 0.5, 'triangle');
+    },
+    lift: function () {
+      tone(420, 840, 0.12, 0.52, 'sine');
+    },
+    drop: function () {
+      tone(760, 440, 0.11, 0.52, 'triangle');
+      tone(440, 320, 0.1, 0.38, 'sine', 0.07);
+    }
   };
 
+  /* ------------------------------------------------------------------ */
+  /* Network helper                                                     */
+  /* ------------------------------------------------------------------ */
   function getJson(url, cb) {
     try {
       var x = new XMLHttpRequest();
@@ -436,42 +1294,76 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
     } catch (e) { cb(null); }
   }
 
-  /* Tiles: one real element per app, scrolled as a whole */
+  /* ------------------------------------------------------------------ */
+  /* Tiles & Grid                                                       */
+  /* ------------------------------------------------------------------ */
   function makeTile() {
     var t = doc.createElement('div');
     t.className = 'tile';
+
+    var wrap = doc.createElement('div');
+    wrap.className = 'icon-wrap';
+
     var im = doc.createElement('img');
     im.alt = '';
     im.draggable = false;
     try { im.decoding = 'async'; } catch (e) {}
-    var sp = doc.createElement('span');
-    t.appendChild(im);
-    t.appendChild(sp);
-    t._img = im; t._lbl = sp; t._a = null; t._di = -1; t._name = null; t._icon = null;
+
+    var pin = doc.createElement('i');
+    pin.className = 'pin-dot';
+
+    wrap.appendChild(im);
+    wrap.appendChild(pin);
+
+    var lbl = doc.createElement('div');
+    lbl.className = 'tile-lbl';
+
+    t.appendChild(wrap);
+    t.appendChild(lbl);
+
+    t._img = im;
+    t._lbl = lbl;
+    t._a = null;
+    t._di = -1;
+    t._name = null;
+    t._icon = null;
     return t;
   }
-  function tileOf(i) { var a = view[i]; return a ? tileMap[a.packageName] : null; }
+
+  function tileOf(i) {
+    var a = view[i];
+    return a ? tileMap[a.packageName] : null;
+  }
 
   function fullOrder() {
     var pos = {}, known = [], fresh = [], i;
     for (i = 0; i < order.length; i++) pos[order[i]] = i;
     for (i = 0; i < apps.length; i++) {
-      if (pos[apps[i].packageName] !== undefined) known.push(apps[i]); else fresh.push(apps[i]);
+      if (pos[apps[i].packageName] !== undefined) known.push(apps[i]);
+      else fresh.push(apps[i]);
     }
     known.sort(function (a, b) { return pos[a.packageName] - pos[b.packageName]; });
     return known.concat(fresh);
   }
+
   function saveOrder(all) {
     order = [];
     for (var i = 0; i < all.length; i++) order.push(all[i].packageName);
     store.setJson('appOrder', order);
   }
+
   function buildView() {
     var all = fullOrder(), out = [], i;
-    if (settings.hideNonTv !== '1') { view = all; return; }
-    for (i = 0; i < all.length; i++) if (all[i].isTvApp !== false) out.push(all[i]);
+    if (settings.hideNonTv !== '1') {
+      view = all;
+      return;
+    }
+    for (i = 0; i < all.length; i++) {
+      if (all[i].isTvApp !== false) out.push(all[i]);
+    }
     view = out;
   }
+
   function syncTiles() {
     var keep = {}, ref = gridEl.firstChild, i, a, t, p;
     for (i = 0; i < view.length; i++) {
@@ -479,31 +1371,42 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
       p = a.packageName;
       keep[p] = 1;
       t = tileMap[p];
-      if (!t) { t = makeTile(); tileMap[p] = t; }
+      if (!t) {
+        t = makeTile();
+        tileMap[p] = t;
+      }
       if (t._name !== a.name) { t._name = a.name; t._lbl.textContent = a.name; }
       if (t._icon !== a.icon) { t._icon = a.icon; t._img.src = a.icon || BLANK; }
       t._a = a;
       t._di = i;
       t.setAttribute('data-pin', isPinned(p) ? '1' : '0');
-      if (t === ref) ref = ref.nextSibling; else gridEl.insertBefore(t, ref);
+      if (t === ref) ref = ref.nextSibling;
+      else gridEl.insertBefore(t, ref);
     }
     for (p in tileMap) {
-      if (Object.prototype.hasOwnProperty.call(tileMap, p) && !keep[p] && tileMap[p].parentNode === gridEl) gridEl.removeChild(tileMap[p]);
+      if (Object.prototype.hasOwnProperty.call(tileMap, p) && !keep[p] && tileMap[p].parentNode === gridEl) {
+        gridEl.removeChild(tileMap[p]);
+      }
     }
+    countEl.textContent = view.length ? ('(' + view.length + ')') : '';
   }
+
   function updateEmpty() {
     if (view.length) { emptyEl.className = ''; return; }
     emptyEl.textContent = apps.length ? 'No apps to show' : (HAS ? 'Loading apps\u2026' : 'No apps');
     emptyEl.className = 'show';
   }
 
-  /* Focus + smooth scrolling */
+  /* ------------------------------------------------------------------ */
+  /* Focus & Smooth Scroll                                              */
+  /* ------------------------------------------------------------------ */
   function setFocus(el) {
     if (focEl === el) return;
     if (focEl) focEl.classList.remove('focus');
     focEl = el;
     if (el) el.classList.add('focus');
   }
+
   function scrollToY(y) {
     var max = Math.max(0, scrollEl.offsetHeight - window.innerHeight);
     if (y > max) y = max;
@@ -513,39 +1416,73 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
     scrollY = y;
     scrollEl.style.transform = 'translate3d(0,' + (-y) + 'px,0)';
   }
+
   function ensureTileVisible() {
     var t = tileOf(idx);
     if (!t) return;
     if (Math.floor(idx / cols()) === 0) { scrollToY(0); return; }
-    var R = window.innerWidth / 120, vh = window.innerHeight;
-    var tt = gridEl.offsetTop + t.offsetTop, tb = tt + t.offsetHeight, y = scrollY;
-    if (tt < y + 11 * R) y = tt - 11 * R;
-    else if (tb > y + vh - 4 * R) y = tb - vh + 4 * R;
+    var R = window.innerWidth / 120;
+    var vh = window.innerHeight;
+    var tt = gridEl.offsetTop + t.offsetTop;
+    var tb = tt + t.offsetHeight;
+    var y = scrollY;
+    if (tt < y + 10.5 * R) y = tt - 10.5 * R;
+    else if (tb > y + vh - 3.5 * R) y = tb - vh + 3.5 * R;
     scrollToY(y);
   }
+
+  function ensureDrawerRowVisible() {
+    if (dIdx === 0) { drawerEl.scrollTop = 0; return; }
+    if (dIdx === drawerRows.length - 1) {
+      drawerEl.scrollTop = Math.max(0, drawerEl.scrollHeight - drawerEl.clientHeight);
+      return;
+    }
+    var r = drawerRows[dIdx];
+    if (!r || !r.getBoundingClientRect) return;
+    var dr = drawerEl.getBoundingClientRect();
+    var rr = r.getBoundingClientRect();
+    var pad = 44;
+    if (rr.top < dr.top + pad) {
+      drawerEl.scrollTop = Math.max(0, drawerEl.scrollTop - (dr.top + pad - rr.top));
+    } else if (rr.bottom > dr.bottom - pad) {
+      drawerEl.scrollTop += (rr.bottom - (dr.bottom - pad));
+    }
+  }
+
   function paintFocus() {
     var el = null, m = null;
     if (zone === 'grid' || zone === 'menu') el = tileOf(idx);
-    else if (zone === 'hero') el = heroEl;
+    else if (zone === 'hero') el = heroEnabled() ? heroEl : tileOf(idx);
     else if (zone === 'gear') el = gearEl;
-    else if (zone === 'drawer') el = rowEls[dIdx];
+    else if (zone === 'drawer') el = drawerRows[dIdx];
+
     setFocus(el);
+
     if (zone === 'menu') m = menuRows[mIdx];
     if (menuFoc !== m) {
       if (menuFoc) menuFoc.classList.remove('focus');
       menuFoc = m;
       if (m) m.classList.add('focus');
     }
+
     if (zone === 'grid' || zone === 'menu') ensureTileVisible();
     else if (zone === 'hero') scrollToY(0);
+    else if (zone === 'drawer') ensureDrawerRowVisible();
   }
-  function setIdx(n) { idx = n; paintFocus(); }
+
+  function setIdx(n) {
+    idx = n;
+    paintFocus();
+  }
+
   function refreshView(keepPkg) {
     buildView();
     syncTiles();
     var n = 0;
     if (keepPkg) {
-      for (var i = 0; i < view.length; i++) if (view[i].packageName === keepPkg) { n = i; break; }
+      for (var i = 0; i < view.length; i++) {
+        if (view[i].packageName === keepPkg) { n = i; break; }
+      }
     }
     idx = view.length ? Math.min(n, view.length - 1) : 0;
     if (focEl) { focEl.classList.remove('focus'); focEl = null; }
@@ -554,7 +1491,9 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
     paintFocus();
   }
 
-  /* Animated reorder (FLIP: transform only) */
+  /* ------------------------------------------------------------------ */
+  /* Animated Reorder (FLIP)                                            */
+  /* ------------------------------------------------------------------ */
   function snapshot() {
     var m = {}, i, t;
     for (i = 0; i < view.length; i++) {
@@ -563,6 +1502,7 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
     }
     return m;
   }
+
   function flip(first) {
     var moved = [], i, p, t, f, dx, dy, sc;
     for (i = 0; i < view.length; i++) {
@@ -573,15 +1513,19 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
       dx = f[0] - t.offsetLeft;
       dy = f[1] - t.offsetTop;
       if (!dx && !dy) continue;
-      sc = t.classList.contains('lift') ? 1.12 : (t.classList.contains('focus') ? 1.07 : 1);
+      sc = t.classList.contains('lift') ? 1.1 : (t.classList.contains('focus') ? 1.06 : 1);
       t.style.transition = 'none';
       t.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + sc + ')';
       moved.push(t);
     }
     if (!moved.length) return;
     void gridEl.offsetWidth;
-    for (i = 0; i < moved.length; i++) { moved[i].style.transition = ''; moved[i].style.transform = ''; }
+    for (i = 0; i < moved.length; i++) {
+      moved[i].style.transition = '';
+      moved[i].style.transform = '';
+    }
   }
+
   function moveTarget(k) {
     var c = cols(), n = view.length, row = Math.floor(idx / c), col = idx % c;
     if (k === 'Left') return col > 0 ? idx - 1 : -1;
@@ -590,6 +1534,7 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
     if (idx + c < n) return idx + c;
     return row < Math.floor((n - 1) / c) ? n - 1 : -1;
   }
+
   function moveApp(j) {
     var a = view[idx], b = view[j];
     if (!a || !b) return;
@@ -604,6 +1549,7 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
     flip(first);
     SFX.move();
   }
+
   function startMove() {
     var t = tileOf(idx);
     if (!t) return;
@@ -611,8 +1557,9 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
     liftEl = t;
     t.classList.add('lift');
     SFX.lift();
-    toast('Move with the arrows \u00B7 Enter to drop', 120000);
+    toast('Use arrows to move \u00B7 OK to drop', 120000);
   }
+
   function stopMove(quiet) {
     if (!moving) return;
     moving = false;
@@ -622,29 +1569,36 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
     if (!quiet) SFX.drop();
   }
 
-  /* Long-press menu */
+  /* ------------------------------------------------------------------ */
+  /* Long-press Context Menu                                            */
+  /* ------------------------------------------------------------------ */
   function openMenu() {
     var a = view[idx];
     if (!a || zone !== 'grid' || drawerOpen || moving) return;
     zone = 'menu';
     mIdx = 0;
+    miconEl.src = a.icon || BLANK;
     mtitleEl.textContent = a.name;
-    menuRows[1].textContent = isPinned(a.packageName) ? 'Unpin' : 'Pin to front';
+    menuRows[1].textContent = isPinned(a.packageName) ? 'Unpin from front' : 'Pin to front';
     menuEl.classList.add('show');
     SFX.open();
     paintFocus();
   }
+
   function closeMenu() {
     menuEl.classList.remove('show');
     zone = 'grid';
     paintFocus();
   }
+
   function menuMove(k) {
     if (k === 'Up' && mIdx > 0) { mIdx--; SFX.move(); paintFocus(); }
     else if (k === 'Down' && mIdx < menuRows.length - 1) { mIdx++; SFX.move(); paintFocus(); }
+    else SFX.edge();
   }
-  function menuAct() {
-    var i = mIdx;
+
+  function menuAct(chosenIdx) {
+    var i = typeof chosenIdx === 'number' ? chosenIdx : mIdx;
     menuEl.classList.remove('show');
     zone = 'grid';
     if (i === 0) startMove();
@@ -652,14 +1606,16 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
     else { SFX.back(); paintFocus(); }
   }
 
-  /* Hero banner */
+  /* ------------------------------------------------------------------ */
+  /* Console Hero Spotlight                                             */
+  /* ------------------------------------------------------------------ */
   var HERO_PKGS = ['com.netflix.ninja', 'com.amazon.amazonvideo.livingroom', 'com.google.android.youtube.tv', 'com.disney.disneyplus', 'com.spotify.tv.android'];
   var HERO_DEFAULT = [
-    { tag: 'Movies', title: 'Movie Night', sub: 'Blockbusters, classics and fresh releases, one press away.', c1: '#6d28d9', c2: '#1e1b4b', pkg: 'com.netflix.ninja' },
-    { tag: 'Series', title: 'Binge Something New', sub: 'Pick up where you left off or start your next favorite show.', c1: '#be123c', c2: '#3b0a1a', pkg: 'com.amazon.amazonvideo.livingroom' },
-    { tag: 'Family', title: 'Family Time', sub: 'Animation, adventures and stories for everyone on the couch.', c1: '#0369a1', c2: '#0c1f4a', pkg: 'com.disney.disneyplus' },
-    { tag: 'Music', title: 'Turn It Up', sub: 'Playlists and albums on the big speakers.', c1: '#15803d', c2: '#052e16', pkg: 'com.spotify.tv.android' },
-    { tag: 'Videos', title: 'What\u2019s Trending', sub: 'Creators, live streams and everything in between.', c1: '#b91c1c', c2: '#2a0a0a', pkg: 'com.google.android.youtube.tv' }
+    { tag: 'Movies', title: 'Movie Night', sub: 'Blockbusters, classics and fresh releases, one press away.', c1: '#5b21b6', c2: '#17153b', pkg: 'com.netflix.ninja' },
+    { tag: 'Series', title: 'Binge Something New', sub: 'Pick up where you left off or start your next favorite show.', c1: '#be123c', c2: '#350a18', pkg: 'com.amazon.amazonvideo.livingroom' },
+    { tag: 'Family', title: 'Family Time', sub: 'Animation, adventures and stories for everyone on the couch.', c1: '#0369a1', c2: '#0b1e44', pkg: 'com.disney.disneyplus' },
+    { tag: 'Music', title: 'Turn It Up', sub: 'Playlists and albums on the big speakers.', c1: '#15803d', c2: '#062c17', pkg: 'com.spotify.tv.android' },
+    { tag: 'Videos', title: 'What\u2019s Trending', sub: 'Creators, live streams and everything in between.', c1: '#b91c1c', c2: '#270a0a', pkg: 'com.google.android.youtube.tv' }
   ];
   var heroes = HERO_DEFAULT, hi = 0, hTimer = 0;
 
@@ -671,15 +1627,19 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
     }
     return null;
   }
+
   function paintHeroBtn() {
     var a = heroApp(heroes[hi]);
     hbtnEl.textContent = a ? '\u25B6  Open ' + a.name : 'No streaming app installed';
   }
+
   function colorOk(c) { return typeof c === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(c); }
+
   function buildDots() {
     while (hdotsEl.firstChild) hdotsEl.removeChild(hdotsEl.firstChild);
     for (var i = 0; i < heroes.length; i++) hdotsEl.appendChild(doc.createElement('i'));
   }
+
   function showHero(n, instant) {
     if (!heroes.length) return;
     hi = (n + heroes.length) % heroes.length;
@@ -688,7 +1648,7 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
       htagEl.textContent = h.tag || '';
       htitleEl.textContent = h.title || '';
       hsubEl.textContent = h.sub || '';
-      heroEl.style.background = 'linear-gradient(120deg,' + (colorOk(h.c1) ? h.c1 : '#334155') + ',' + (colorOk(h.c2) ? h.c2 : '#0f172a') + ')';
+      heroEl.style.background = 'linear-gradient(125deg,' + (colorOk(h.c1) ? h.c1 : '#2b3a55') + ',' + (colorOk(h.c2) ? h.c2 : '#121826') + ')';
       himgEl.style.opacity = '0';
       if (h.img) {
         himgEl.onload = function () { himgEl.style.opacity = '1'; };
@@ -698,12 +1658,15 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
         himgEl.removeAttribute('src');
       }
       paintHeroBtn();
-      for (var d = 0; d < hdotsEl.children.length; d++) hdotsEl.children[d].className = d === hi ? 'on' : '';
+      for (var d = 0; d < hdotsEl.children.length; d++) {
+        hdotsEl.children[d].className = d === hi ? 'on' : '';
+      }
       heroEl.classList.remove('swap');
     };
     if (instant) apply();
-    else { heroEl.classList.add('swap'); setTimeout(apply, 180); }
+    else { heroEl.classList.add('swap'); setTimeout(apply, 160); }
   }
+
   function setHeroes(list, save) {
     var out = [], i, e;
     if (Object.prototype.toString.call(list) === '[object Array]') {
@@ -727,6 +1690,111 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
     showHero(0, true);
     return true;
   }
+
+  function mapStreamService(name) {
+    var s = (name || '').toLowerCase();
+    if (s.indexOf('netflix') !== -1) return { label: 'Netflix', pkg: 'com.netflix.ninja', c1: '#b91c1c', c2: '#17070a', pri: 4 };
+    if (s.indexOf('amazon') !== -1 || s.indexOf('prime') !== -1) return { label: 'Prime Video', pkg: 'com.amazon.amazonvideo.livingroom', c1: '#0284c7', c2: '#071b32', pri: 3 };
+    if (s.indexOf('disney') !== -1) return { label: 'Disney+', pkg: 'com.disney.disneyplus', c1: '#1d4ed8', c2: '#0a1638', pri: 3 };
+    if (s.indexOf('apple') !== -1) return { label: 'Apple TV+', pkg: 'com.apple.atve.androidtv.appletv', c1: '#334155', c2: '#0f172a', pri: 2 };
+    if (s.indexOf('youtube') !== -1) return { label: 'YouTube', pkg: 'com.google.android.youtube.tv', c1: '#dc2626', c2: '#220808', pri: 2 };
+    if (s.indexOf('max') !== -1 || s.indexOf('hbo') !== -1) return { label: 'Max', pkg: 'com.wbd.stream', c1: '#4338ca', c2: '#0e0d2a', pri: 2 };
+    return { label: name || 'Streaming', pkg: '', c1: '#2b3a55', c2: '#121826', pri: 0 };
+  }
+
+  function cleanSummary(htmlStr, fallback) {
+    var txt = (htmlStr || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/^s+|s+$/g, '');
+    if (!txt) txt = fallback || '';
+    if (txt.length > 140) txt = txt.slice(0, 137) + '\u2026';
+    return txt;
+  }
+
+  function hasAppPkg(pkg) {
+    if (!pkg) return false;
+    for (var i = 0; i < apps.length; i++) if (apps[i].packageName === pkg) return true;
+    return false;
+  }
+
+  function loadLiveShows() {
+    getJson('https://api.tvmaze.com/schedule/web', function (sched) {
+      var candidates = [], seen = {}, i, ep, sh, ch, svc, img, rating, epInfo, sub, score;
+      if (Object.prototype.toString.call(sched) === '[object Array]') {
+        for (i = 0; i < sched.length; i++) {
+          ep = sched[i];
+          sh = (ep && ep._embedded && ep._embedded.show) || (ep && ep.show);
+          if (!sh || !sh.name || seen[sh.name]) continue;
+          img = sh.image && (sh.image.original || sh.image.medium);
+          if (!img || !/^https:\/\//.test(img)) continue;
+          seen[sh.name] = 1;
+          ch = (sh.webChannel && sh.webChannel.name) || (sh.network && sh.network.name) || '';
+          svc = mapStreamService(ch);
+          rating = (sh.rating && typeof sh.rating.average === 'number') ? '  \u2605 ' + sh.rating.average.toFixed(1) : '';
+          epInfo = (ep.season && ep.number) ? ('S' + ep.season + 'E' + ep.number + (ep.name ? ' \u00B7 ' + ep.name : '')) : (ep.name || '');
+          sub = cleanSummary(sh.summary, epInfo);
+          score = svc.pri * 10 + (hasAppPkg(svc.pkg) ? 15 : 0) + ((sh.rating && sh.rating.average) || 5);
+          candidates.push({
+            score: score,
+            item: {
+              tag: svc.label + rating,
+              title: sh.name,
+              sub: sub,
+              img: img,
+              c1: svc.c1,
+              c2: svc.c2,
+              pkg: svc.pkg
+            }
+          });
+        }
+      }
+
+      function finish(list) {
+        list.sort(function (a, b) { return b.score - a.score; });
+        var out = [];
+        for (var k = 0; k < list.length && out.length < 7; k++) out.push(list[k].item);
+        if (out.length && settings.heroFeed === 'live') {
+          store.setRaw('heroCacheTime', String(Date.now()));
+          setHeroes(out, true);
+        }
+      }
+
+      if (candidates.length >= 5) {
+        finish(candidates);
+        return;
+      }
+
+      getJson('https://api.tvmaze.com/shows?page=0', function (shows) {
+        if (Object.prototype.toString.call(shows) === '[object Array]') {
+          for (i = 0; i < shows.length; i++) {
+            sh = shows[i];
+            if (!sh || !sh.name || seen[sh.name]) continue;
+            img = sh.image && (sh.image.original || sh.image.medium);
+            if (!img || !/^https:\/\//.test(img)) continue;
+            ch = (sh.webChannel && sh.webChannel.name) || (sh.network && sh.network.name) || '';
+            svc = mapStreamService(ch);
+            rating = (sh.rating && typeof sh.rating.average === 'number') ? sh.rating.average : 0;
+            if (rating < 7.8 && svc.pri === 0) continue;
+            seen[sh.name] = 1;
+            sub = cleanSummary(sh.summary, (sh.genres && sh.genres.length) ? sh.genres.join(' \u00B7 ') : '');
+            score = svc.pri * 10 + (hasAppPkg(svc.pkg) ? 15 : 0) + rating;
+            candidates.push({
+              score: score,
+              item: {
+                tag: (svc.label !== 'Streaming' ? svc.label : (sh.genres && sh.genres[0]) || 'Series') + (rating > 0 ? '  \u2605 ' + rating.toFixed(1) : ''),
+                title: sh.name,
+                sub: sub,
+                img: img,
+                c1: svc.c1,
+                c2: svc.c2,
+                pkg: svc.pkg
+              }
+            });
+          }
+        }
+        finish(candidates);
+      });
+    });
+  }
+
   function loadTmdb() {
     getJson('https://api.themoviedb.org/3/trending/all/week?api_key=' + TMDB_KEY, function (j) {
       var res = j && j.results, out = [], i, r, sub, rating;
@@ -735,26 +1803,58 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
         r = res[i];
         if (!r.backdrop_path || (!r.title && !r.name)) continue;
         sub = r.overview || '';
-        if (sub.length > 150) sub = sub.slice(0, 147) + '\u2026';
+        if (sub.length > 140) sub = sub.slice(0, 137) + '\u2026';
         rating = (typeof r.vote_average === 'number' && r.vote_average > 0) ? '  \u2605 ' + r.vote_average.toFixed(1) : '';
-        out.push({ tag: (r.media_type === 'tv' ? 'Series' : 'Movie') + rating, title: r.title || r.name, sub: sub, img: 'https://image.tmdb.org/t/p/w1280' + r.backdrop_path, c1: '#334155', c2: '#0f172a', pkg: '' });
+        out.push({
+          tag: (r.media_type === 'tv' ? 'Series' : 'Movie') + rating,
+          title: r.title || r.name,
+          sub: sub,
+          img: 'https://image.tmdb.org/t/p/w1280' + r.backdrop_path,
+          c1: '#2b3a55',
+          c2: '#121826',
+          pkg: ''
+        });
       }
       setHeroes(out, true);
     });
   }
+
+  function refreshHeroFeed(forceFetch) {
+    if (settings.heroFeed === 'static') {
+      heroes = HERO_DEFAULT;
+      buildDots();
+      showHero(0, true);
+      return;
+    }
+    var cachedH = store.getJson('heroCache', null);
+    var cacheAge = Date.now() - (parseInt(store.getRaw('heroCacheTime') || '0', 10) || 0);
+    if (!setHeroes(cachedH, false)) {
+      heroes = HERO_DEFAULT;
+      buildDots();
+      showHero(0, true);
+    }
+    if (!forceFetch && cachedH && cacheAge < 4 * 3600 * 1000) return;
+    if (TMDB_KEY) loadTmdb();
+    else if (HERO_URL) getJson(HERO_URL + '?t=' + Date.now(), function (j) { setHeroes(j, true); });
+    else loadLiveShows();
+  }
+
   function initHero() {
     var cachedH = store.getJson('heroCache', null);
-    if (!setHeroes(cachedH, false)) { heroes = HERO_DEFAULT; buildDots(); showHero(0, true); }
+    if (settings.heroFeed === 'static' || !setHeroes(cachedH, false)) {
+      heroes = HERO_DEFAULT;
+      buildDots();
+      showHero(0, true);
+    }
     clearInterval(hTimer);
     hTimer = setInterval(function () {
-      if (doc.hidden || drawerOpen || moving || zone === 'menu' || heroes.length < 2) return;
-      if (scrollY > window.innerHeight * 0.3) return;
+      if (!heroEnabled() || doc.hidden || drawerOpen || moving || zone === 'menu' || heroes.length < 2) return;
+      if (scrollY > window.innerHeight * 0.25) return;
       showHero(hi + 1, false);
     }, HERO_MS);
-    setTimeout(function () {
-      if (TMDB_KEY) loadTmdb();
-      else if (HERO_URL) getJson(HERO_URL + '?t=' + Date.now(), function (j) { setHeroes(j, true); });
-    }, HAS ? 2500 : 300);
+    if (settings.heroFeed === 'live') {
+      setTimeout(function () { refreshHeroFeed(false); }, HAS ? 1800 : 250);
+    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -782,7 +1882,13 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
   function loadApps() {
     lastScan = Date.now();
     var json = call('getInstalledApps');
-    if (typeof json !== 'string') { if (!apps.length) { emptyEl.textContent = 'Could not load apps (bridge call failed)'; emptyEl.className = 'show'; } return; }
+    if (typeof json !== 'string') {
+      if (!apps.length) {
+        emptyEl.textContent = 'Could not load apps (bridge call failed)';
+        emptyEl.className = 'show';
+      }
+      return;
+    }
     if (json === appsRaw) return;
     var parsed = parseApps(json);
     if (!parsed) return;
@@ -828,14 +1934,20 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
   /* Drawer                                                             */
   /* ------------------------------------------------------------------ */
   function paintActs() {
-    rowEls[OPTS.length].textContent = ACT_BASE[0] + (pending ? ' (v' + pending + ' ready)' : '');
-    rowEls[OPTS.length + 1].textContent = rbArmed ? 'Press Enter again to confirm' : ACT_BASE[1];
-    rowEls[OPTS.length + 2].textContent = ACT_BASE[2];
+    for (var i = 0; i < drawerRows.length; i++) {
+      var act = drawerRows[i].getAttribute('data-act');
+      if (!act) continue;
+      if (act === 'reload') drawerRows[i].textContent = ACT_BASE.reload + (pending ? ' (v' + pending + ' ready)' : '');
+      else if (act === 'rollback') drawerRows[i].textContent = rbArmed ? 'Press Enter again to confirm' : ACT_BASE.rollback;
+      else if (act === 'settings') drawerRows[i].textContent = ACT_BASE.settings;
+    }
   }
+
   function disarm() {
     clearTimeout(rbTimer);
     if (rbArmed) { rbArmed = false; paintActs(); }
   }
+
   function refreshInfo() {
     var o = {};
     try { o = JSON.parse(call('getUiInfo')) || {}; } catch (e) { o = {}; }
@@ -843,18 +1955,21 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
       'UI version: ' + (o.version !== undefined ? o.version : '?') +
       '\nSource: ' + (o.source || 'unknown') +
       '\nChromium: ' + (o.chromiumVersion || 'unknown') +
-      '\nDOM nodes: ' + doc.getElementsByTagName('*').length +
+      '\nApps: ' + view.length + '/' + apps.length + '  \u00B7  DOM nodes: ' + doc.getElementsByTagName('*').length +
       (pending ? '\nUpdate ready: v' + pending : '');
   }
+
   function openDrawer() {
     drawerOpen = true;
     zone = 'drawer';
     dIdx = 0;
+    drawerEl.scrollTop = 0;
     body.classList.add('dopen');
     SFX.open();
     refreshInfo();
     paintFocus();
   }
+
   function closeDrawer(toZone) {
     drawerOpen = false;
     body.classList.remove('dopen');
@@ -863,28 +1978,41 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
     zone = toZone || 'gear';
     paintFocus();
   }
-  function cycle(i, dir) {
-    var o = OPTS[i], cur = 0, n = o.vals.length;
-    for (var j = 0; j < n; j++) if (o.vals[j][0] === settings[o.key]) cur = j;
-    settings[o.key] = o.vals[(cur + dir + n) % n][0];
+
+  function cycleOpt(key, dir) {
+    var o = OPTS[key];
+    if (!o) return;
+    var cur = 0, n = o.vals.length;
+    for (var j = 0; j < n; j++) {
+      if (o.vals[j][0] === settings[key]) { cur = j; break; }
+    }
+    settings[key] = o.vals[(cur + dir + n) % n][0];
     SFX.toggle();
     store.setJson('launcherSettings', settings);
     applySettings();
-    paintValues();
-    if (o.key === 'density' || o.key === 'hideNonTv') {
+    paintSettingRows();
+
+    if (key === 'density' || key === 'hideNonTv') {
       var a = view[idx];
       refreshView(a ? a.packageName : null);
-    } else if (o.key === 'clock') {
+      refreshInfo();
+    } else if (key === 'hero') {
+      if (!heroEnabled() && backZone === 'hero') backZone = 'grid';
+      ensureTileVisible();
+    } else if (key === 'heroFeed') {
+      refreshHeroFeed(true);
+    } else if (key === 'clock') {
       lastTime = '';
       updateClock();
     }
   }
-  function runAction(i) {
+
+  function runAction(act) {
     SFX.select();
-    if (i === 0) {
+    if (act === 'reload') {
       if (HAS && B && typeof B.reloadLauncher === 'function') B.reloadLauncher();
       else location.reload();
-    } else if (i === 1) {
+    } else if (act === 'rollback') {
       if (!rbArmed) {
         rbArmed = true;
         paintActs();
@@ -895,14 +2023,30 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
         toast('Restoring bundled UI\u2026', 3000);
         call('resetCachedUi');
       }
-    } else if (i === 2) {
+    } else if (act === 'settings') {
       call('openSystemSettings');
     }
   }
+
+  function activateDrawerRow(rowIdx) {
+    var r = drawerRows[rowIdx];
+    if (!r) return;
+    var opt = r.getAttribute('data-opt');
+    var act = r.getAttribute('data-act');
+    if (opt) cycleOpt(opt, 1);
+    else if (act) runAction(act);
+  }
+
   function drawerMove(k) {
-    if (k === 'Up') { if (dIdx > 0) { dIdx--; disarm(); paintFocus(); SFX.move(); } }
-    else if (k === 'Down') { if (dIdx < rowEls.length - 1) { dIdx++; disarm(); paintFocus(); SFX.move(); } }
-    else if (k === 'Left' || k === 'Right') { if (dIdx < OPTS.length) cycle(dIdx, k === 'Right' ? 1 : -1); }
+    if (k === 'Up') {
+      if (dIdx > 0) { dIdx--; disarm(); paintFocus(); SFX.move(); } else SFX.edge();
+    } else if (k === 'Down') {
+      if (dIdx < drawerRows.length - 1) { dIdx++; disarm(); paintFocus(); SFX.move(); } else SFX.edge();
+    } else if (k === 'Left' || k === 'Right') {
+      var opt = drawerRows[dIdx] && drawerRows[dIdx].getAttribute('data-opt');
+      if (opt) cycleOpt(opt, k === 'Right' ? 1 : -1);
+      else SFX.edge();
+    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -918,28 +2062,65 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
   function move(k) {
     if (drawerOpen) { drawerMove(k); return; }
     if (zone === 'menu') { menuMove(k); return; }
+
     if (zone === 'gear') {
-      if (k === 'Down' || k === 'Left') { zone = backZone; SFX.move(); paintFocus(); } else SFX.edge();
+      if (k === 'Down' || k === 'Left') {
+        zone = (backZone === 'hero' && !heroEnabled()) ? 'grid' : backZone;
+        SFX.move();
+        paintFocus();
+      } else {
+        SFX.edge();
+      }
       return;
     }
+
     if (zone === 'hero') {
-      if (k === 'Left') { if (hi > 0) { showHero(hi - 1, false); SFX.move(); } else SFX.edge(); }
-      else if (k === 'Right') { if (hi < heroes.length - 1) { showHero(hi + 1, false); SFX.move(); } else gotoGear('hero'); }
-      else if (k === 'Up') gotoGear('hero');
-      else if (view.length) { zone = 'grid'; SFX.move(); paintFocus(); }
+      if (!heroEnabled()) { zone = 'grid'; paintFocus(); return; }
+      if (k === 'Left') {
+        if (hi > 0) { showHero(hi - 1, false); SFX.move(); } else SFX.edge();
+      } else if (k === 'Right') {
+        if (hi < heroes.length - 1) { showHero(hi + 1, false); SFX.move(); } else gotoGear('hero');
+      } else if (k === 'Up') {
+        gotoGear('hero');
+      } else if (k === 'Down') {
+        if (view.length) { zone = 'grid'; SFX.move(); paintFocus(); } else SFX.edge();
+      }
+      return;
+    }
+
+    if (!view.length) {
+      if (k === 'Up') {
+        if (heroEnabled()) { zone = 'hero'; SFX.move(); paintFocus(); }
+        else gotoGear('grid');
+      } else if (k === 'Right') {
+        gotoGear('grid');
+      } else {
+        SFX.edge();
+      }
+      return;
+    }
+
+    var t = moveTarget(k);
+    if (moving) {
+      if (t >= 0) moveApp(t);
       else SFX.edge();
       return;
     }
-    if (!view.length) { if (k === 'Up') { zone = 'hero'; paintFocus(); } return; }
-    var t = moveTarget(k);
-    if (moving) {
-      if (t >= 0) moveApp(t); else SFX.edge();
+
+    if (t >= 0) {
+      setIdx(t);
+      SFX.move();
       return;
     }
-    if (t >= 0) { setIdx(t); SFX.move(); return; }
-    if (k === 'Right') gotoGear('grid');
-    else if (k === 'Up') { zone = 'hero'; SFX.move(); paintFocus(); }
-    else SFX.edge();
+
+    if (k === 'Right') {
+      gotoGear('grid');
+    } else if (k === 'Up') {
+      if (heroEnabled()) { zone = 'hero'; SFX.move(); paintFocus(); }
+      else gotoGear('grid');
+    } else {
+      SFX.edge();
+    }
   }
 
   function launchHero() {
@@ -949,10 +2130,7 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
   }
 
   function activate() {
-    if (drawerOpen) {
-      if (dIdx < OPTS.length) cycle(dIdx, 1); else runAction(dIdx - OPTS.length);
-      return;
-    }
+    if (drawerOpen) { activateDrawerRow(dIdx); return; }
     if (zone === 'menu') { menuAct(); return; }
     if (zone === 'gear') { openDrawer(); return; }
     if (zone === 'hero') { launchHero(); return; }
@@ -968,10 +2146,11 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
     lastBack = now;
     if (moving) { stopMove(false); return; }
     if (zone === 'menu') { SFX.back(); closeMenu(); return; }
-    if (drawerOpen) { closeDrawer('gear'); return; }
+    if (drawerOpen) { closeDrawer(backZone === 'hero' && !heroEnabled() ? 'grid' : 'gear'); return; }
     SFX.back();
     zone = 'grid';
-    if (view.length) setIdx(0); else paintFocus();
+    if (view.length) setIdx(0);
+    else paintFocus();
   }
 
   function goHome() {
@@ -980,13 +2159,18 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
     if (drawerOpen) { drawerOpen = false; body.classList.remove('dopen'); disarm(); }
     zone = 'grid';
     resetKeys();
-    if (view.length) setIdx(0); else paintFocus();
+    if (view.length) setIdx(0);
+    else paintFocus();
   }
 
   /* ------------------------------------------------------------------ */
-  /* Keys                                                               */
+  /* Keys & Pointer Input                                               */
   /* ------------------------------------------------------------------ */
-  function resetKeys() { enterDown = false; enterHeld = false; clearTimeout(enterTimer); }
+  function resetKeys() {
+    enterDown = false;
+    enterHeld = false;
+    clearTimeout(enterTimer);
+  }
 
   function keyOf(e) {
     var k = e.key;
@@ -1041,25 +2225,65 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
     activate();
   }, true);
 
-  /* Pointer / touch fallback (browser testing, air-mouse remotes) */
   gridEl.addEventListener('click', function (e) {
+    wakeAudio();
     var t = e.target.closest ? e.target.closest('.tile') : null;
     if (!t || t._di < 0) return;
     zone = 'grid';
     setIdx(t._di);
-    launch(view[t._di]);
+    if (moving) stopMove(false);
+    else launch(view[t._di]);
   });
-  gearEl.addEventListener('click', function () { if (!drawerOpen) openDrawer(); });
-  scrimEl.addEventListener('click', function () { if (drawerOpen) closeDrawer('gear'); });
+
+  heroEl.addEventListener('click', function () {
+    wakeAudio();
+    if (!heroEnabled()) return;
+    zone = 'hero';
+    paintFocus();
+    launchHero();
+  });
+
+  gearEl.addEventListener('click', function () {
+    wakeAudio();
+    if (!drawerOpen) openDrawer();
+  });
+
+  scrimEl.addEventListener('click', function () {
+    wakeAudio();
+    if (drawerOpen) closeDrawer('gear');
+  });
+
+  for (var dr = 0; dr < drawerRows.length; dr++) {
+    (function (ri) {
+      drawerRows[ri].addEventListener('click', function () {
+        wakeAudio();
+        if (!drawerOpen) return;
+        dIdx = ri;
+        paintFocus();
+        activateDrawerRow(ri);
+      });
+    })(dr);
+  }
+
+  for (var mr = 0; mr < menuRows.length; mr++) {
+    (function (mi) {
+      menuRows[mi].addEventListener('click', function () {
+        wakeAudio();
+        if (zone !== 'menu') return;
+        menuAct(mi);
+      });
+    })(mr);
+  }
 
   doc.addEventListener('visibilitychange', function () {
     resetKeys();
     if (!doc.hidden) { updateClock(); setTimeout(rescan, 400); }
   });
   window.addEventListener('focus', function () { resetKeys(); setTimeout(rescan, 400); });
+  window.addEventListener('resize', function () { paintFocus(); });
 
   /* ------------------------------------------------------------------ */
-  /* Native hooks                                                       */
+  /* Native Hooks                                                       */
   /* ------------------------------------------------------------------ */
   window.onTvBack = goBack;
   window.onTvHome = goHome;
@@ -1076,7 +2300,7 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
   /* Boot                                                               */
   /* ------------------------------------------------------------------ */
   applySettings();
-  paintValues();
+  paintSettingRows();
   paintActs();
   tickClock();
 
@@ -1089,7 +2313,6 @@ body[data-quality="glass"] #toast{background:rgba(40,46,66,0.85);border-color:rg
   initHero();
 
   if (HAS) {
-    // Let the shell paint first; the native app query is synchronous.
     window.requestAnimationFrame(function () { setTimeout(loadApps, 150); });
   } else {
     loadApps();
