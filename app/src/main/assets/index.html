@@ -155,7 +155,7 @@ body.dopen #drawer{transform:translate3d(0,0,0);visibility:visible;transition:tr
   var HAS = typeof window.TvBridge !== 'undefined';
   var B = HAS ? window.TvBridge : null;
   function call(name, arg) {
-    try { if (B && typeof B[name] === 'function') return B[name](arg); } catch (e) {}
+    try { if (B && typeof B[name] === 'function') return arg === undefined ? B[name]() : B[name](arg); } catch (e) {}
     return undefined;
   }
 
@@ -442,7 +442,8 @@ body.dopen #drawer{transform:translate3d(0,0,0);visibility:visible;transition:tr
   function loadApps() {
     lastScan = Date.now();
     var json = call('getInstalledApps');
-    if (typeof json !== 'string' || json === appsRaw) return;
+    if (typeof json !== 'string') { if (!apps.length) { emptyEl.textContent = 'Could not load apps (bridge call failed)'; emptyEl.className = 'show'; } return; }
+    if (json === appsRaw) return;
     var parsed = parseApps(json);
     if (!parsed) return;
     appsRaw = json;
