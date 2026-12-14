@@ -11,6 +11,8 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.util.Base64
 import android.util.Log
@@ -55,6 +57,7 @@ private const val MIN_UI_BYTES = 1024
 private const val MAX_DOWNLOAD_BYTES = 5 * 1024 * 1024
 private const val NET_TIMEOUT_MS = 5000
 private const val ICON_SIZE_PX = 96
+private const val OTA_CHECK_INTERVAL_MS = 5 * 60 * 1000L
 
 class MainActivity : AppCompatActivity() {
 
@@ -72,13 +75,23 @@ class MainActivity : AppCompatActivity() {
     private var uiGeneration: Int = 0
 
     private val fileLock = Any()
-    private val otaChecked = AtomicBoolean(false)
+    private val otaCheckInProgress = AtomicBoolean(false)
     private val iconCache = ConcurrentHashMap<String, String>()
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     private val prefs by lazy { getSharedPreferences(PREFS_NAME, MODE_PRIVATE) }
 
     private val ioExecutor: ExecutorService = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "tv-launcher-ota").apply { isDaemon = true }
+    }
+
+    private val otaPoll = object : Runnable {
+        override fun run() {
+            startOtaCheck()
+            if (!isFinishing && !isDestroyed) {
+                mainHandler.postDelayed(this, OTA_CHECK_INTERVAL_MS)
+            }
+        }
     }
 
     // ---------------------------------------------------------------------
@@ -130,9 +143,13 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         applyImmersiveMode()
         webView.onResume()
+        startOtaCheck()
+        mainHandler.removeCallbacks(otaPoll)
+        mainHandler.postDelayed(otaPoll, OTA_CHECK_INTERVAL_MS)
     }
 
     override fun onPause() {
+        mainHandler.removeCallbacks(otaPoll)
         webView.onPause()
         super.onPause()
     }
@@ -305,10 +322,17 @@ class MainActivity : AppCompatActivity() {
     // ---------------------------------------------------------------------
 
     private fun startOtaCheck() {
-        if (!otaChecked.compareAndSet(false, true)) return
+        if (!otaCheckInProgress.compareAndSet(false, true)) return
         try {
-            ioExecutor.execute { runOtaCheck() }
+            ioExecutor.execute {
+                try {
+                    runOtaCheck()
+                } finally {
+                    otaCheckInProgress.set(false)
+                }
+            }
         } catch (e: RejectedExecutionException) {
+            otaCheckInProgress.set(false)
             Log.w(TAG, "OTA executor rejected task", e)
         }
     }
@@ -370,10 +394,8 @@ class MainActivity : AppCompatActivity() {
 
             runOnUiThread {
                 if (!isFinishing && !isDestroyed) {
-                    webView.evaluateJavascript(
-                        "window.onUiUpdateReady && window.onUiUpdateReady($remoteVersion)",
-                        null
-                    )
+                    Log.i(TAG, "Applying downloaded UI version $remoteVersion")
+                    webView.loadUrl(localUiUrl())
                 }
             }
         } catch (e: Exception) {
