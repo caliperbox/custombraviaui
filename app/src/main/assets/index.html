@@ -1,31 +1,710 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>TV Launcher</title>
 <style>
-  body { background:#0F172A; color:#E2E8F0; font-family:sans-serif; margin:0; padding:48px; }
-  h1 { font-size:48px; margin:0 0 16px; }
-  pre { font-size:24px; color:#38BDF8; white-space:pre-wrap; }
-  button { font-size:28px; padding:16px 32px; margin:8px 8px 0 0; background:#1E293B; color:#fff; border:3px solid transparent; border-radius:12px; }
-  button:focus { border-color:#38BDF8; outline:none; }
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html{height:100%;font-size:calc(100vw / 120)}
+body{position:relative;height:100%;overflow:hidden;color:#f5f6f8;background:#0b0d12;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --dur:160ms;--ease:cubic-bezier(0.22,1,0.36,1);
+  --surface:rgba(28,30,36,0.94);--rim:rgba(255,255,255,0.12);--sheen:none;--spec:none;--cols:4}
+body[data-density="5"]{--cols:5}
+
+/* ---------- Wallpapers (static, painted once) ---------- */
+body[data-theme="oled"]{background:#000}
+body[data-theme="slate"]{background:linear-gradient(160deg,#1c2231 0%,#11151f 55%,#090b11 100%)}
+body[data-theme="ocean"]{background:radial-gradient(90% 70% at 50% 115%,rgba(30,140,190,0.45),rgba(30,140,190,0) 70%),linear-gradient(175deg,#052a4a 0%,#063a63 40%,#021625 100%)}
+body[data-theme="aurora"]{background:radial-gradient(70% 60% at 15% 18%,rgba(52,211,153,0.34),rgba(52,211,153,0) 62%),radial-gradient(60% 55% at 88% 22%,rgba(129,140,248,0.38),rgba(129,140,248,0) 62%),radial-gradient(75% 60% at 50% 105%,rgba(244,114,182,0.26),rgba(244,114,182,0) 66%),#070a14}
+
+/* ---------- Quality presets ---------- */
+body::before{content:"";position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;opacity:0;
+  background:radial-gradient(55% 45% at 18% 8%,rgba(130,175,255,0.20),rgba(130,175,255,0) 70%),radial-gradient(50% 50% at 88% 92%,rgba(255,150,210,0.15),rgba(255,150,210,0) 70%)}
+body[data-quality="glass"]{--dur:240ms;--surface:rgba(18,20,28,0.78);--rim:rgba(255,255,255,0.18);
+  --sheen:linear-gradient(180deg,rgba(255,255,255,0.16),rgba(255,255,255,0.03));--spec:inset 0 1px 0 rgba(255,255,255,0.42)}
+body[data-quality="glass"]::before{opacity:1}
+
+/* ---------- Top bar ---------- */
+#top{position:relative;display:flex;align-items:center;height:9rem;padding:2.5rem 6rem 0}
+#clock{margin-right:auto;display:flex;flex-direction:column}
+#time{font-size:3.75rem;font-weight:600;line-height:1.05;letter-spacing:-0.01em}
+#date{margin-top:0.25rem;font-size:1.625rem;opacity:0.7}
+#pill{margin-right:2rem;padding:0.5rem 1.5rem;border-radius:2rem;font-size:1.25rem;font-weight:600;color:#9fd0ff;
+  background:rgba(80,160,255,0.16);border:1px solid rgba(120,185,255,0.4);opacity:0;transition:opacity var(--dur) var(--ease)}
+#pill.show{opacity:1}
+
+/* ---------- Focusable surfaces ---------- */
+.tile,.gear{background-color:var(--surface);background-image:var(--sheen);border:1px solid var(--rim);box-shadow:var(--spec)}
+.gear{position:relative;width:4.5rem;height:4.5rem;border-radius:50%;
+  transform:translate3d(0,0,0) scale(1);transition:transform var(--dur) var(--ease);will-change:transform}
+.gear::before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background-repeat:no-repeat;background-position:center;background-size:52%;
+  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z'/%3E%3C/svg%3E")}
+.gear.focus{transform:translate3d(0,0,0) scale(1.07)}
+
+#grid{position:relative;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:2rem;padding:1.5rem 6rem 0;
+  transition:transform var(--dur) var(--ease),opacity var(--dur) var(--ease)}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:15rem;padding:0 1.5rem;border-radius:1.25rem;
+  transform:translate3d(0,0,0) scale(1);transition:transform var(--dur) var(--ease);will-change:transform}
+body[data-density="5"] .tile{height:14rem}
+.tile[hidden]{display:none}
+.tile img{display:block;width:6rem;height:6rem;border-radius:22%}
+.tile span{max-width:100%;margin-top:1.25rem;font-size:1.625rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.focus{transform:translate3d(0,0,0) scale(1.07)}
+.tile::before{content:"";position:absolute;top:1rem;right:1.25rem;width:0.875rem;height:0.875rem;border-radius:50%;background:#ffd466;opacity:0}
+.tile[data-pin="1"]::before{opacity:1}
+
+/* Focus ring: pre-rendered, toggled by opacity only */
+.tile::after,.gear::after,.row::after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;border:2px solid rgba(255,255,255,0.85);
+  border-radius:inherit;opacity:0;pointer-events:none;transition:opacity var(--dur) var(--ease)}
+.tile.focus::after,.gear.focus::after,.row.focus::after{opacity:1}
+
+#empty{position:relative;display:none;padding:6rem;font-size:2rem;opacity:0.6}
+#empty.show{display:block}
+
+/* ---------- Settings drawer ---------- */
+#scrim{position:fixed;top:0;left:0;right:0;bottom:0;z-index:10;background:rgba(0,0,0,0.55);opacity:0;visibility:hidden;
+  transition:opacity var(--dur) var(--ease),visibility 0s linear var(--dur)}
+#drawer{position:fixed;top:0;right:0;bottom:0;z-index:20;width:44rem;display:flex;flex-direction:column;padding:3rem 3rem 2.5rem;
+  background:rgba(20,22,28,0.97);border-left:1px solid rgba(255,255,255,0.12);
+  transform:translate3d(100%,0,0);visibility:hidden;transition:transform var(--dur) var(--ease),visibility 0s linear var(--dur)}
+body[data-quality="glass"] #drawer{background:rgba(14,16,22,0.92);box-shadow:inset 1px 0 0 rgba(255,255,255,0.3)}
+body.dopen #scrim{opacity:1;visibility:visible;transition:opacity var(--dur) var(--ease),visibility 0s}
+body.dopen #drawer{transform:translate3d(0,0,0);visibility:visible;transition:transform var(--dur) var(--ease),visibility 0s}
+#dtitle{margin-bottom:1.5rem;font-size:2.25rem;font-weight:600}
+.row{position:relative;display:flex;align-items:center;justify-content:space-between;height:4rem;margin-bottom:0.5rem;padding:0 1.5rem;
+  border-radius:1rem;background-color:rgba(255,255,255,0.07);font-size:1.5rem}
+.row>*{position:relative}
+.row::before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;border-radius:inherit;background:#fff;opacity:0;transition:opacity var(--dur) var(--ease)}
+.row.focus::before{opacity:0.14}
+.row .v{color:#8ab4ff;font-weight:600}
+.row.focus .v::before{content:"\2039\00a0\00a0"}
+.row.focus .v::after{content:"\00a0\00a0\203A"}
+.row.act{justify-content:flex-start}
+.row[data-act="rollback"]{color:#ffb4a8}
+#info{margin-top:auto;font-size:1.25rem;line-height:1.5;opacity:0.75;white-space:pre-line}
+
+/* ---------- Toast ---------- */
+#toast{position:fixed;left:50%;bottom:4rem;z-index:30;max-width:90vw;padding:1rem 2.25rem;border-radius:2rem;font-size:1.5rem;white-space:nowrap;
+  background:rgba(28,30,36,0.96);border:1px solid rgba(255,255,255,0.14);pointer-events:none;
+  opacity:0;transform:translate3d(-50%,2rem,0);transition:transform var(--dur) var(--ease),opacity var(--dur) var(--ease)}
+#toast.show{opacity:1;transform:translate3d(-50%,0,0)}
+
+/* ---------- Liquid Glass: only where backdrop-filter exists (Chromium 76+) ---------- */
+@supports ((backdrop-filter: blur(18px)) or (-webkit-backdrop-filter: blur(18px))){
+  body[data-quality="glass"]{--surface:rgba(255,255,255,0.10);--rim:rgba(255,255,255,0.22)}
+  body[data-quality="glass"] #drawer{background:rgba(28,32,46,0.45);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
+  body[data-quality="glass"] #toast{background:rgba(40,44,60,0.55);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+  body[data-quality="glass"] #pill{-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+}
 </style>
 </head>
-<body>
-<h1>Starter launcher</h1>
-<p>Bundled placeholder UI. Replace this with the real launcher in Part 2.</p>
-<button id="info" autofocus>Show UI info</button>
-<button id="settings">System settings</button>
-<pre id="out"></pre>
+<body data-quality="performance" data-theme="slate" data-density="4" data-clock="12" data-hide-non-tv="0">
+<div id="top">
+  <div id="clock"><span id="time"></span><span id="date"></span></div>
+  <div id="pill"></div>
+  <div id="gear" class="gear"></div>
+</div>
+<div id="grid"></div>
+<div id="empty"></div>
+<div id="scrim"></div>
+<div id="drawer">
+  <div id="dtitle">Launcher Settings</div>
+  <div class="row" data-opt="quality"><span class="l">Visual Quality</span><span class="v"></span></div>
+  <div class="row" data-opt="theme"><span class="l">Wallpaper</span><span class="v"></span></div>
+  <div class="row" data-opt="density"><span class="l">Grid Density</span><span class="v"></span></div>
+  <div class="row" data-opt="clock"><span class="l">Clock Format</span><span class="v"></span></div>
+  <div class="row" data-opt="hideNonTv"><span class="l">Hide Non-TV Apps</span><span class="v"></span></div>
+  <div class="row act" data-act="reload"></div>
+  <div class="row act" data-act="rollback"></div>
+  <div class="row act" data-act="settings"></div>
+  <div id="info"></div>
+</div>
+<div id="toast"></div>
+
 <script>
-  var out = document.getElementById('out');
-  document.getElementById('info').onclick = function () {
-    out.textContent = TvBridge.getUiInfo() + '\n\nApps found: ' + JSON.parse(TvBridge.getInstalledApps()).length;
+(function () {
+  'use strict';
+
+  var ROWS = 3, POOL = 15, LONG_PRESS_MS = 550;
+  var BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+  var doc = document, body = doc.body;
+  function byId(id) { return doc.getElementById(id); }
+
+  var timeEl = byId('time'), dateEl = byId('date'), pillEl = byId('pill'), gearEl = byId('gear');
+  var gridEl = byId('grid'), emptyEl = byId('empty'), drawerEl = byId('drawer');
+  var infoEl = byId('info'), toastEl = byId('toast'), scrimEl = byId('scrim');
+  var rowEls = Array.prototype.slice.call(drawerEl.querySelectorAll('.row'));
+
+  /* ------------------------------------------------------------------ */
+  /* Storage helpers (never throw)                                      */
+  /* ------------------------------------------------------------------ */
+  var store = {
+    getRaw: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    setRaw: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} },
+    getJson: function (k, fb) {
+      try { var r = window.localStorage.getItem(k); return r === null ? fb : JSON.parse(r); } catch (e) { return fb; }
+    },
+    setJson: function (k, v) { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
-  document.getElementById('settings').onclick = function () { TvBridge.openSystemSettings(); };
-  window.onTvBack = function () { out.textContent = 'Back pressed'; };
-  window.onTvHome = function () { out.textContent = 'Home pressed'; document.getElementById('info').focus(); };
-  window.onUiUpdateReady = function (v) { out.textContent = 'OTA update ready: v' + v; };
+
+  /* ------------------------------------------------------------------ */
+  /* Bridge (real TvBridge or browser mock)                             */
+  /* ------------------------------------------------------------------ */
+  var HAS = typeof window.TvBridge !== 'undefined';
+  var B = HAS ? window.TvBridge : null;
+  function call(name, arg) {
+    try { if (B && typeof B[name] === 'function') return B[name](arg); } catch (e) {}
+    return undefined;
+  }
+
+  if (!HAS) {
+    var MOCK = [
+      ['YouTube', 'com.google.android.youtube.tv', '#ff4b4b', '#b80000', 'play', 1],
+      ['Netflix', 'com.netflix.ninja', '#e50914', '#7a0409', 'N', 1],
+      ['Prime Video', 'com.amazon.amazonvideo.livingroom', '#1fb6ff', '#0a5a99', 'P', 1],
+      ['Media Player', 'com.mock.mediaplayer', '#8b5cf6', '#3b1d9e', 'play', 1],
+      ['Spotify', 'com.spotify.tv.android', '#1ed760', '#0b7a35', 'S', 1],
+      ['Kodi', 'org.xbmc.kodi', '#1fb6e8', '#0a5878', 'K', 1],
+      ['Play Store', 'com.android.vending', '#3ddc84', '#1a6b3a', 'play', 1],
+      ['Settings', 'com.android.tv.settings', '#6b7787', '#2c333d', 'cog', 1],
+      ['Disney+', 'com.disney.disneyplus', '#1c3f94', '#0a1a4a', 'D+', 1],
+      ['Twitch', 'tv.twitch.android.app', '#9146ff', '#4b1fa8', 'T', 1],
+      ['Plex', 'com.plexapp.android', '#e5a00d', '#8a5d00', 'PX', 1],
+      ['VLC', 'org.videolan.vlc', '#ff8a00', '#b34700', 'play', 1],
+      ['Chrome', 'com.android.chrome', '#4285f4', '#1a4aa8', 'C', 0],
+      ['Files', 'com.mock.files', '#f4b400', '#a87700', 'F', 0],
+      ['Photos', 'com.google.android.apps.photos', '#ea4335', '#a31d12', 'Ph', 0],
+      ['Calculator', 'com.mock.calculator', '#455a64', '#1c272c', '=', 0]
+    ];
+    var mockIcon = function (c1, c2, g) {
+      var inner;
+      if (g === 'play') {
+        inner = "<path d='M38 28L70 48L38 68Z' fill='#fff'/>";
+      } else if (g === 'cog') {
+        inner = "<circle cx='48' cy='48' r='19' fill='none' stroke='#fff' stroke-width='9'/>" +
+                "<circle cx='48' cy='48' r='30' fill='none' stroke='#fff' stroke-width='9' stroke-dasharray='7.85 7.85'/>";
+      } else {
+        inner = "<text x='48' y='" + (g.length > 1 ? 60 : 64) + "' font-size='" + (g.length > 1 ? 34 : 46) +
+                "' font-family='Arial,Helvetica,sans-serif' font-weight='700' text-anchor='middle' fill='#fff'>" + g + "</text>";
+      }
+      var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'>" +
+        "<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='" + c1 + "'/><stop offset='1' stop-color='" + c2 + "'/></linearGradient></defs>" +
+        "<rect width='96' height='96' rx='22' fill='url(#g)'/>" + inner + "</svg>";
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    };
+    var mockApps = MOCK.map(function (m) {
+      return { name: m[0], packageName: m[1], icon: mockIcon(m[2], m[3], m[4]), isTvApp: m[5] === 1 };
+    }).sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
+    var uaMatch = /Chrome\/([\d.]+)/.exec(navigator.userAgent || '');
+    B = {
+      getInstalledApps: function () { return JSON.stringify(mockApps); },
+      launchApp: function () {},
+      openSystemSettings: function () { toast('Mock: open Android settings', 2200); },
+      getUiInfo: function () {
+        return JSON.stringify({ version: 1, chromiumVersion: 'browser mock (' + (uaMatch ? uaMatch[1] : 'n/a') + ')', source: 'bundled_asset' });
+      },
+      reloadLauncher: function () { location.reload(); },
+      resetCachedUi: function () { toast('Mock: cached UI reset', 2200); }
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Settings                                                           */
+  /* ------------------------------------------------------------------ */
+  var OPTS = [
+    { key: 'quality', vals: [['performance', 'Performance'], ['glass', 'Liquid Glass']] },
+    { key: 'theme', vals: [['oled', 'OLED Pitch Black'], ['slate', 'Midnight Slate'], ['ocean', 'Deep Ocean Gradient'], ['aurora', 'Ambient Aurora']] },
+    { key: 'density', vals: [['4', '4 Columns (Large)'], ['5', '5 Columns (Compact)']] },
+    { key: 'clock', vals: [['12', '12-Hour'], ['24', '24-Hour']] },
+    { key: 'hideNonTv', vals: [['0', 'Off'], ['1', 'On']] }
+  ];
+  var DEFAULTS = { quality: 'performance', theme: 'slate', density: '4', clock: '12', hideNonTv: '0' };
+  var ATTR = { quality: 'data-quality', theme: 'data-theme', density: 'data-density', clock: 'data-clock', hideNonTv: 'data-hide-non-tv' };
+  var ACT_BASE = ['Reload UI Now', 'Rollback to Bundled UI', 'Open Sony Android Settings'];
+  var valEls = [];
+  for (var vi = 0; vi < OPTS.length; vi++) valEls.push(rowEls[vi].querySelector('.v'));
+
+  function isValid(key, val) {
+    for (var i = 0; i < OPTS.length; i++) {
+      if (OPTS[i].key !== key) continue;
+      for (var j = 0; j < OPTS[i].vals.length; j++) if (OPTS[i].vals[j][0] === val) return true;
+    }
+    return false;
+  }
+  var saved = store.getJson('launcherSettings', {});
+  var settings = {};
+  for (var sk in DEFAULTS) {
+    if (Object.prototype.hasOwnProperty.call(DEFAULTS, sk)) {
+      settings[sk] = (saved && isValid(sk, saved[sk])) ? saved[sk] : DEFAULTS[sk];
+    }
+  }
+  function applySettings() {
+    for (var k in ATTR) if (Object.prototype.hasOwnProperty.call(ATTR, k)) body.setAttribute(ATTR[k], settings[k]);
+  }
+  function paintValues() {
+    for (var i = 0; i < OPTS.length; i++) {
+      var o = OPTS[i];
+      for (var j = 0; j < o.vals.length; j++) if (o.vals[j][0] === settings[o.key]) valEls[i].textContent = o.vals[j][1];
+    }
+  }
+  function cols() { return settings.density === '5' ? 5 : 4; }
+
+  /* ------------------------------------------------------------------ */
+  /* State                                                              */
+  /* ------------------------------------------------------------------ */
+  var apps = [], appsRaw = '', view = [];
+  var pinned = store.getJson('pinnedPackages', []);
+  if (Object.prototype.toString.call(pinned) !== '[object Array]') pinned = [];
+  var idx = 0, top = 0, zone = 'grid', dIdx = 0, drawerOpen = false;
+  var pending = 0, rbArmed = false, rbTimer = 0, toastTimer = 0, lastBack = 0, lastScan = 0;
+  var enterDown = false, enterHeld = false, enterTimer = 0;
+  var curEl = null, tiles = [];
+
+  function isPinned(p) { return pinned.indexOf(p) !== -1; }
+
+  /* ------------------------------------------------------------------ */
+  /* Toast                                                              */
+  /* ------------------------------------------------------------------ */
+  function toast(msg, ms) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, ms || 3500);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Clock                                                              */
+  /* ------------------------------------------------------------------ */
+  var lastTime = '', lastDateKey = '';
+  function fmtDate(d) {
+    try { return d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }); }
+    catch (e) {
+      var W = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      var M = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      return W[d.getDay()] + ', ' + M[d.getMonth()] + ' ' + d.getDate();
+    }
+  }
+  function updateClock() {
+    var d = new Date(), h = d.getHours(), m = d.getMinutes(), s;
+    var mm = m < 10 ? '0' + m : '' + m;
+    if (settings.clock === '24') s = (h < 10 ? '0' + h : '' + h) + ':' + mm;
+    else s = ((h % 12) || 12) + ':' + mm + ' ' + (h < 12 ? 'AM' : 'PM');
+    if (s !== lastTime) { lastTime = s; timeEl.textContent = s; }
+    var key = d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+    if (key !== lastDateKey) { lastDateKey = key; dateEl.textContent = fmtDate(d); }
+  }
+  function tickClock() {
+    updateClock();
+    setTimeout(tickClock, 60000 - (Date.now() % 60000) + 50);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Tile pool + virtual grid                                           */
+  /* ------------------------------------------------------------------ */
+  (function buildPool() {
+    for (var i = 0; i < POOL; i++) {
+      var t = doc.createElement('div');
+      t.className = 'tile';
+      var im = doc.createElement('img');
+      im.alt = '';
+      im.draggable = false;
+      var sp = doc.createElement('span');
+      t.appendChild(im);
+      t.appendChild(sp);
+      t._img = im; t._lbl = sp; t._a = null; t._di = -1;
+      t.hidden = true;
+      gridEl.appendChild(t);
+      tiles.push(t);
+    }
+  })();
+
+  function buildView() {
+    var hide = settings.hideNonTv === '1', map = {}, list = [], i, a;
+    for (i = 0; i < apps.length; i++) {
+      a = apps[i];
+      if (hide && a.isTvApp === false) continue;
+      map[a.packageName] = a;
+      list.push(a);
+    }
+    var out = [], used = {};
+    for (i = 0; i < pinned.length; i++) {
+      if (map[pinned[i]] && !used[pinned[i]]) { out.push(map[pinned[i]]); used[pinned[i]] = 1; }
+    }
+    for (i = 0; i < list.length; i++) if (!used[list[i].packageName]) out.push(list[i]);
+    view = out;
+  }
+
+  function layoutTop() {
+    var c = cols(), row = Math.floor(idx / c);
+    var maxTop = Math.max(0, Math.ceil(view.length / c) - ROWS);
+    if (row < top) top = row;
+    else if (row > top + ROWS - 1) top = row - ROWS + 1;
+    if (top > maxTop) top = maxTop;
+    if (top < 0) top = 0;
+  }
+
+  function bindTiles() {
+    var c = cols(), n = c * ROWS;
+    for (var i = 0; i < POOL; i++) {
+      var t = tiles[i], di = top * c + i;
+      if (i >= n || di >= view.length) {
+        if (!t.hidden) t.hidden = true;
+        t._a = null; t._di = -1;
+        continue;
+      }
+      var a = view[di];
+      t.hidden = false;
+      t._di = di;
+      if (t._a !== a) {
+        t._a = a;
+        t._img.src = a.icon || BLANK;
+        t._lbl.textContent = a.name;
+      }
+      t.setAttribute('data-pin', isPinned(a.packageName) ? '1' : '0');
+    }
+  }
+
+  function updateEmpty() {
+    if (view.length) { emptyEl.className = ''; return; }
+    emptyEl.textContent = apps.length ? 'No apps to show' : (HAS ? 'Loading apps\u2026' : 'No apps');
+    emptyEl.className = 'show';
+  }
+
+  function paintFocus() {
+    if (curEl) { curEl.classList.remove('focus'); curEl = null; }
+    var el = null;
+    if (zone === 'grid') {
+      var pi = idx - top * cols();
+      if (view.length && pi >= 0 && pi < POOL && !tiles[pi].hidden) el = tiles[pi];
+    } else if (zone === 'gear') {
+      el = gearEl;
+    } else if (zone === 'drawer') {
+      el = rowEls[dIdx];
+    }
+    if (el) { el.classList.add('focus'); curEl = el; }
+  }
+
+  function slide(dir) {
+    gridEl.style.transition = 'none';
+    gridEl.style.transform = 'translate3d(0,' + (dir * 2.5) + 'rem,0)';
+    gridEl.style.opacity = '0.4';
+    void gridEl.offsetWidth;
+    gridEl.style.transition = '';
+    gridEl.style.transform = '';
+    gridEl.style.opacity = '';
+  }
+
+  function setIdx(n) {
+    var oldTop = top;
+    idx = n;
+    layoutTop();
+    if (top !== oldTop) { bindTiles(); slide(top > oldTop ? 1 : -1); }
+    paintFocus();
+  }
+
+  function refreshView(keepPkg) {
+    buildView();
+    var n = 0;
+    if (keepPkg) {
+      for (var i = 0; i < view.length; i++) if (view[i].packageName === keepPkg) { n = i; break; }
+    }
+    idx = view.length ? Math.min(n, view.length - 1) : 0;
+    layoutTop();
+    bindTiles();
+    updateEmpty();
+    paintFocus();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Apps                                                               */
+  /* ------------------------------------------------------------------ */
+  function parseApps(json) {
+    try {
+      var a = JSON.parse(json);
+      if (Object.prototype.toString.call(a) !== '[object Array]') return null;
+      var out = [];
+      for (var i = 0; i < a.length; i++) {
+        var e = a[i];
+        if (!e || typeof e.packageName !== 'string') continue;
+        out.push({
+          name: typeof e.name === 'string' && e.name ? e.name : e.packageName,
+          packageName: e.packageName,
+          icon: typeof e.icon === 'string' ? e.icon : '',
+          isTvApp: e.isTvApp !== false
+        });
+      }
+      return out;
+    } catch (e2) { return null; }
+  }
+
+  function loadApps() {
+    lastScan = Date.now();
+    var json = call('getInstalledApps');
+    if (typeof json !== 'string' || json === appsRaw) return;
+    var parsed = parseApps(json);
+    if (!parsed) return;
+    appsRaw = json;
+    apps = parsed;
+    store.setRaw('appsCache', json);
+    var cur = view[idx];
+    refreshView(cur ? cur.packageName : null);
+  }
+
+  function rescan() {
+    if (Date.now() - lastScan < 2500) return;
+    loadApps();
+  }
+
+  function launch(a) {
+    if (!a) return;
+    if (!HAS) toast('Mock launch: ' + a.name, 2000);
+    call('launchApp', a.packageName);
+  }
+
+  function togglePin() {
+    var a = view[idx];
+    if (!a) return;
+    var p = a.packageName, at = pinned.indexOf(p);
+    if (at === -1) pinned.push(p); else pinned.splice(at, 1);
+    store.setJson('pinnedPackages', pinned);
+    refreshView(p);
+    toast((at === -1 ? 'Pinned ' : 'Unpinned ') + a.name, 2200);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Drawer                                                             */
+  /* ------------------------------------------------------------------ */
+  function paintActs() {
+    rowEls[OPTS.length].textContent = ACT_BASE[0] + (pending ? ' (v' + pending + ' ready)' : '');
+    rowEls[OPTS.length + 1].textContent = rbArmed ? 'Press Enter again to confirm' : ACT_BASE[1];
+    rowEls[OPTS.length + 2].textContent = ACT_BASE[2];
+  }
+  function disarm() {
+    clearTimeout(rbTimer);
+    if (rbArmed) { rbArmed = false; paintActs(); }
+  }
+  function refreshInfo() {
+    var o = {};
+    try { o = JSON.parse(call('getUiInfo')) || {}; } catch (e) { o = {}; }
+    infoEl.textContent =
+      'UI version: ' + (o.version !== undefined ? o.version : '?') +
+      '\nSource: ' + (o.source || 'unknown') +
+      '\nChromium: ' + (o.chromiumVersion || 'unknown') +
+      '\nDOM nodes: ' + doc.getElementsByTagName('*').length +
+      (pending ? '\nUpdate ready: v' + pending : '');
+  }
+  function openDrawer() {
+    drawerOpen = true;
+    zone = 'drawer';
+    dIdx = 0;
+    body.classList.add('dopen');
+    refreshInfo();
+    paintFocus();
+  }
+  function closeDrawer(toZone) {
+    drawerOpen = false;
+    body.classList.remove('dopen');
+    disarm();
+    zone = toZone || 'gear';
+    paintFocus();
+  }
+  function cycle(i, dir) {
+    var o = OPTS[i], cur = 0, n = o.vals.length;
+    for (var j = 0; j < n; j++) if (o.vals[j][0] === settings[o.key]) cur = j;
+    settings[o.key] = o.vals[(cur + dir + n) % n][0];
+    store.setJson('launcherSettings', settings);
+    applySettings();
+    paintValues();
+    if (o.key === 'density' || o.key === 'hideNonTv') {
+      var a = view[idx];
+      refreshView(a ? a.packageName : null);
+    } else if (o.key === 'clock') {
+      lastTime = '';
+      updateClock();
+    }
+  }
+  function runAction(i) {
+    if (i === 0) {
+      if (HAS && B && typeof B.reloadLauncher === 'function') B.reloadLauncher();
+      else location.reload();
+    } else if (i === 1) {
+      if (!rbArmed) {
+        rbArmed = true;
+        paintActs();
+        clearTimeout(rbTimer);
+        rbTimer = setTimeout(disarm, 4000);
+      } else {
+        disarm();
+        toast('Restoring bundled UI\u2026', 3000);
+        call('resetCachedUi');
+      }
+    } else if (i === 2) {
+      call('openSystemSettings');
+    }
+  }
+  function drawerMove(k) {
+    if (k === 'Up') { if (dIdx > 0) { dIdx--; disarm(); paintFocus(); } }
+    else if (k === 'Down') { if (dIdx < rowEls.length - 1) { dIdx++; disarm(); paintFocus(); } }
+    else if (k === 'Left' || k === 'Right') { if (dIdx < OPTS.length) cycle(dIdx, k === 'Right' ? 1 : -1); }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Navigation                                                         */
+  /* ------------------------------------------------------------------ */
+  function move(k) {
+    if (drawerOpen) { drawerMove(k); return; }
+    if (zone === 'gear') {
+      if (k === 'Down' && view.length) { zone = 'grid'; paintFocus(); }
+      return;
+    }
+    if (!view.length) { if (k === 'Up') { zone = 'gear'; paintFocus(); } return; }
+    var c = cols(), n = view.length, row = Math.floor(idx / c), col = idx % c;
+    if (k === 'Left') { if (col > 0) setIdx(idx - 1); }
+    else if (k === 'Right') { if (col < c - 1 && idx + 1 < n) setIdx(idx + 1); }
+    else if (k === 'Up') { if (row > 0) setIdx(idx - c); else { zone = 'gear'; paintFocus(); } }
+    else if (k === 'Down') {
+      if (idx + c < n) setIdx(idx + c);
+      else if (row < Math.floor((n - 1) / c)) setIdx(n - 1);
+    }
+  }
+
+  function activate() {
+    if (drawerOpen) {
+      if (dIdx < OPTS.length) cycle(dIdx, 1); else runAction(dIdx - OPTS.length);
+      return;
+    }
+    if (zone === 'gear') { openDrawer(); return; }
+    if (zone === 'grid' && view[idx]) launch(view[idx]);
+  }
+
+  function goBack() {
+    var now = Date.now();
+    if (now - lastBack < 200) return;
+    lastBack = now;
+    if (drawerOpen) { closeDrawer('gear'); return; }
+    zone = 'grid';
+    if (view.length) setIdx(0); else paintFocus();
+  }
+
+  function goHome() {
+    if (drawerOpen) { drawerOpen = false; body.classList.remove('dopen'); disarm(); }
+    zone = 'grid';
+    resetKeys();
+    if (view.length) setIdx(0); else paintFocus();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Keys                                                               */
+  /* ------------------------------------------------------------------ */
+  function resetKeys() { enterDown = false; enterHeld = false; clearTimeout(enterTimer); }
+
+  function keyOf(e) {
+    var k = e.key;
+    if (k === 'ArrowLeft' || k === 'Left') return 'Left';
+    if (k === 'ArrowRight' || k === 'Right') return 'Right';
+    if (k === 'ArrowUp' || k === 'Up') return 'Up';
+    if (k === 'ArrowDown' || k === 'Down') return 'Down';
+    if (k === 'Enter') return 'Enter';
+    if (k === 'Escape' || k === 'Esc' || k === 'Backspace' || k === 'GoBack') return 'Back';
+    if (k === 'ContextMenu' || k === 'p' || k === 'P') return 'Pin';
+    if (!HAS && (k === 'u' || k === 'U')) return 'Update';
+    switch (e.keyCode) {
+      case 37: return 'Left';
+      case 38: return 'Up';
+      case 39: return 'Right';
+      case 40: return 'Down';
+      case 13: case 23: case 66: return 'Enter';
+      case 27: case 8: return 'Back';
+      case 82: case 93: return 'Pin';
+    }
+    return '';
+  }
+
+  doc.addEventListener('keydown', function (e) {
+    var k = keyOf(e);
+    if (!k) return;
+    e.preventDefault();
+    if (k === 'Enter') {
+      if (e.repeat) return;
+      enterDown = true;
+      enterHeld = false;
+      clearTimeout(enterTimer);
+      if (zone === 'grid' && !drawerOpen && view.length) {
+        enterTimer = setTimeout(function () { enterHeld = true; togglePin(); }, LONG_PRESS_MS);
+      }
+      return;
+    }
+    if (k === 'Back') { goBack(); return; }
+    if (k === 'Pin') { if (zone === 'grid' && !drawerOpen) togglePin(); return; }
+    if (k === 'Update') { window.onUiUpdateReady((pending || 1) + 1); return; }
+    move(k);
+  }, true);
+
+  doc.addEventListener('keyup', function (e) {
+    if (keyOf(e) !== 'Enter') return;
+    e.preventDefault();
+    if (!enterDown) return;
+    enterDown = false;
+    clearTimeout(enterTimer);
+    if (enterHeld) { enterHeld = false; return; }
+    activate();
+  }, true);
+
+  /* Pointer / touch fallback (browser testing, air-mouse remotes) */
+  gridEl.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('.tile') : null;
+    if (!t || t._di < 0) return;
+    zone = 'grid';
+    setIdx(t._di);
+    launch(view[t._di]);
+  });
+  gearEl.addEventListener('click', function () { if (!drawerOpen) openDrawer(); });
+  scrimEl.addEventListener('click', function () { if (drawerOpen) closeDrawer('gear'); });
+
+  doc.addEventListener('visibilitychange', function () {
+    resetKeys();
+    if (!doc.hidden) { updateClock(); setTimeout(rescan, 400); }
+  });
+  window.addEventListener('focus', function () { resetKeys(); setTimeout(rescan, 400); });
+
+  /* ------------------------------------------------------------------ */
+  /* Native hooks                                                       */
+  /* ------------------------------------------------------------------ */
+  window.onTvBack = goBack;
+  window.onTvHome = goHome;
+  window.onUiUpdateReady = function (version) {
+    pending = version;
+    pillEl.textContent = 'Update v' + version + ' ready';
+    pillEl.classList.add('show');
+    paintActs();
+    if (drawerOpen) refreshInfo();
+    toast('UI v' + version + ' downloaded \u2014 reload to apply', 5000);
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Boot                                                               */
+  /* ------------------------------------------------------------------ */
+  applySettings();
+  paintValues();
+  paintActs();
+  tickClock();
+
+  var cached = store.getRaw('appsCache');
+  if (cached) {
+    var cachedApps = parseApps(cached);
+    if (cachedApps) { apps = cachedApps; appsRaw = cached; }
+  }
+  refreshView(null);
+
+  if (HAS) {
+    // Let the shell paint first; the native app query is synchronous.
+    window.requestAnimationFrame(function () { setTimeout(loadApps, 150); });
+  } else {
+    loadApps();
+  }
+})();
 </script>
 </body>
 </html>
