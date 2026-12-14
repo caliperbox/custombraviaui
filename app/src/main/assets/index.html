@@ -18,6 +18,9 @@ html {
   height: 100%;
   font-size: calc(100vw / 120);
 }
+html[data-ui-scale="compact"]  { font-size: calc(100vw / 130); }
+html[data-ui-scale="standard"] { font-size: calc(100vw / 120); }
+html[data-ui-scale="large"]    { font-size: calc(100vw / 111); }
 
 body {
   position: relative;
@@ -27,16 +30,32 @@ body {
   background: #0b0e14;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
   --dur: 135ms;
-  --scroll-dur: 170ms;
+  --scroll-dur: 210ms;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --cols: 4;
+  --shelf-h: 17.5rem;
+  --accent: #64d2ff;
+  --accent-glow: rgba(100, 210, 255, 0.35);
+  --icon-radius: 24%;
   --panel-bg: rgba(22, 25, 34, 0.97);
   --panel-rim: rgba(255, 255, 255, 0.14);
-  --tile-bg: rgba(255, 255, 255, 0.05);
+  --tile-bg: rgba(18, 22, 32, 0.78);
   --icon-bg: rgba(30, 34, 46, 0.94);
 }
 
-body[data-density="5"] { --cols: 5; }
+body[data-density="5"] { --cols: 5; --shelf-h: 16.1rem; }
+body[data-density="6"] { --cols: 6; --shelf-h: 14.9rem; }
+
+body[data-accent="blue"]    { --accent: #64d2ff; --accent-glow: rgba(100, 210, 255, 0.35); }
+body[data-accent="indigo"]  { --accent: #818cf8; --accent-glow: rgba(129, 140, 248, 0.38); }
+body[data-accent="emerald"] { --accent: #34d399; --accent-glow: rgba(52, 211, 153, 0.34); }
+body[data-accent="gold"]    { --accent: #ffd466; --accent-glow: rgba(255, 212, 102, 0.36); }
+body[data-accent="rose"]    { --accent: #fb7185; --accent-glow: rgba(251, 113, 133, 0.36); }
+body[data-accent="white"]   { --accent: #ffffff; --accent-glow: rgba(255, 255, 255, 0.32); }
+
+body[data-icon-shape="squircle"] { --icon-radius: 24%; }
+body[data-icon-shape="card"]     { --icon-radius: 14%; }
+body[data-icon-shape="circle"]   { --icon-radius: 50%; }
 body[data-quality="glass"] {
   --dur: 180ms;
   --scroll-dur: 200ms;
@@ -69,6 +88,24 @@ body[data-theme="aurora"] {
     radial-gradient(70% 58% at 50% 106%, rgba(212, 84, 162, 0.26), rgba(212, 84, 162, 0) 70%),
     linear-gradient(165deg, #0e1428 0%, #080c18 56%, #04060c 100%);
 }
+body[data-theme="crimson"] {
+  background:
+    radial-gradient(75% 65% at 82% 14%, rgba(220, 38, 68, 0.32), rgba(45, 8, 18, 0) 68%),
+    radial-gradient(65% 60% at 12% 95%, rgba(140, 24, 58, 0.28), rgba(18, 5, 10, 0) 70%),
+    linear-gradient(160deg, #260912 0%, #15060c 54%, #080306 100%);
+}
+body[data-theme="forest"] {
+  background:
+    radial-gradient(72% 60% at 20% 12%, rgba(24, 160, 112, 0.3), rgba(8, 42, 32, 0) 68%),
+    radial-gradient(68% 62% at 88% 96%, rgba(16, 104, 88, 0.28), rgba(5, 22, 18, 0) 70%),
+    linear-gradient(160deg, #08241d 0%, #051613 55%, #030a09 100%);
+}
+body[data-theme="sunset"] {
+  background:
+    radial-gradient(74% 62% at 18% 15%, rgba(245, 130, 68, 0.3), rgba(64, 22, 18, 0) 68%),
+    radial-gradient(68% 62% at 86% 92%, rgba(168, 56, 138, 0.32), rgba(28, 10, 32, 0) 70%),
+    linear-gradient(160deg, #241022 0%, #140917 55%, #08040b 100%);
+}
 
 @keyframes sheenSweep {
   from { transform: translate3d(-150%, 0, 0); opacity: 0; }
@@ -89,7 +126,17 @@ body[data-theme="aurora"] {
   align-items: center;
   justify-content: space-between;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.68) 0%, rgba(0, 0, 0, 0.28) 60%, rgba(0, 0, 0, 0) 100%);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.56) 0%, rgba(0, 0, 0, 0.2) 60%, rgba(0, 0, 0, 0) 100%);
+}
+body[data-clock-pos="center"] #clock-wrap {
+  position: absolute;
+  left: 50%;
+  transform: translate3d(-50%, 0, 0);
+  align-items: center;
+  text-align: center;
+}
+body[data-clock-pos="center"] #topbar {
+  justify-content: flex-end;
 }
 
 #clock-wrap {
@@ -103,13 +150,18 @@ body[data-theme="aurora"] {
   line-height: 1.02;
   letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
 }
 
 #date {
   margin-top: 0.28rem;
   font-size: 1.38rem;
   font-weight: 500;
-  color: rgba(235, 240, 250, 0.65);
+  color: rgba(235, 240, 250, 0.72);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+}
+body[data-show-date="0"] #date {
+  display: none;
 }
 
 #status-pill {
@@ -185,7 +237,7 @@ body[data-quality="glass"] #gear {
   right: -3px;
   bottom: -3px;
   border-radius: 50%;
-  border: 2.5px solid #ffffff;
+  border: 2.5px solid var(--accent);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--dur) var(--ease);
@@ -197,59 +249,60 @@ body[data-quality="glass"] #gear {
   opacity: 1;
 }
 
-/* ---------- Main Scroller ---------- */
+/* ---------- Viewport & Main Scroller ---------- */
+#viewport {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+}
+body.scrolled #viewport {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent 7.25rem, rgba(0, 0, 0, 0.55) 9rem, #000 10.75rem, #000 100%);
+  mask-image: linear-gradient(180deg, transparent 0, transparent 7.25rem, rgba(0, 0, 0, 0.55) 9rem, #000 10.75rem, #000 100%);
+}
+
 #scroller {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  padding: 9.5rem 0 5.5rem;
+  padding: 0 0 6.5rem;
   transform: translate3d(0, 0, 0);
   transition: transform var(--scroll-dur) var(--ease);
   will-change: transform;
 }
+body[data-hero="0"] #scroller {
+  padding-top: 9.75rem;
+}
 
-/* ---------- Console Spotlight Hero ---------- */
+/* ---------- Full-Screen Console Hero Stage ---------- */
 #hero {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  height: 19.5rem;
-  margin: 0 5rem 2.25rem;
-  padding: 0 3.25rem 2.35rem;
-  border-radius: 2rem;
+  width: 100%;
+  height: 100vh;
   overflow: hidden;
-  cursor: pointer;
-  background: linear-gradient(125deg, #2b3a55, #121826);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  transform: translate3d(0, 0, 0) scale(1);
-  transition: transform var(--dur) var(--ease);
+  background: transparent;
 }
 body[data-hero="0"] #hero {
   display: none;
 }
-body[data-quality="glass"] #hero {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1rem 2.5rem rgba(0, 0, 0, 0.28);
-}
-#hero::after {
-  content: "";
+
+#hero-visual {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  border-radius: inherit;
-  border: 2.5px solid rgba(255, 255, 255, 0.92);
-  opacity: 0;
   pointer-events: none;
-  transition: opacity var(--dur) var(--ease);
+  background: linear-gradient(135deg, #1e293b, #090d16);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 58%, rgba(0, 0, 0, 0.5) 82%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 58%, rgba(0, 0, 0, 0.5) 82%, transparent 100%);
+  transition: opacity var(--scroll-dur) var(--ease);
 }
-#hero.focus {
-  transform: translate3d(0, 0, 0) scale(1.018);
-}
-#hero.focus::after {
-  opacity: 1;
+body.scrolled #hero-visual {
+  opacity: 0.25;
 }
 
 #himg {
@@ -261,7 +314,7 @@ body[data-quality="glass"] #hero {
   object-fit: cover;
   object-position: center 22%;
   opacity: 0;
-  transition: opacity 220ms linear;
+  transition: opacity 260ms linear;
 }
 #hshade {
   position: absolute;
@@ -270,104 +323,176 @@ body[data-quality="glass"] #hero {
   right: 0;
   bottom: 0;
   background:
-    linear-gradient(90deg, rgba(6, 9, 15, 0.92) 0%, rgba(6, 9, 15, 0.62) 44%, rgba(6, 9, 15, 0.14) 84%),
-    linear-gradient(0deg, rgba(6, 9, 15, 0.78) 0%, rgba(6, 9, 15, 0) 58%);
+    linear-gradient(90deg, rgba(6, 9, 15, 0.88) 0%, rgba(6, 9, 15, 0.5) 44%, rgba(6, 9, 15, 0.1) 85%),
+    linear-gradient(0deg, rgba(7, 10, 16, 0.72) 0%, rgba(7, 10, 16, 0.36) 36%, rgba(7, 10, 16, 0.08) 66%, rgba(7, 10, 16, 0.38) 100%);
+}
+body[data-hero-dim="dark"] #hshade {
+  background:
+    linear-gradient(90deg, rgba(4, 6, 12, 0.94) 0%, rgba(4, 6, 12, 0.68) 48%, rgba(4, 6, 12, 0.28) 88%),
+    linear-gradient(0deg, rgba(5, 7, 12, 0.84) 0%, rgba(5, 7, 12, 0.52) 38%, rgba(5, 7, 12, 0.24) 70%, rgba(5, 7, 12, 0.52) 100%);
+}
+body[data-hero-dim="vivid"] #hshade {
+  background:
+    linear-gradient(90deg, rgba(6, 9, 15, 0.78) 0%, rgba(6, 9, 15, 0.28) 44%, rgba(6, 9, 15, 0.02) 84%),
+    linear-gradient(0deg, rgba(7, 10, 16, 0.56) 0%, rgba(7, 10, 16, 0.22) 34%, rgba(7, 10, 16, 0.02) 64%, rgba(7, 10, 16, 0.22) 100%);
+}
+
+#hero-content {
+  position: absolute;
+  left: 5rem;
+  right: 5rem;
+  bottom: calc(var(--shelf-h) + 1.85rem);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 #hero .ht {
   position: relative;
-  z-index: 1;
   transition: opacity 160ms linear;
 }
 #hero.swap .ht {
   opacity: 0;
 }
+
 #htag {
-  align-self: flex-start;
-  margin-bottom: 0.7rem;
-  padding: 0.28rem 0.95rem;
+  margin-bottom: 0.85rem;
+  padding: 0.32rem 1.05rem;
   border-radius: 999px;
-  font-size: 1.05rem;
+  font-size: 1.1rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  background: rgba(255, 255, 255, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.24);
 }
 #htitle {
-  max-width: 62rem;
-  font-size: 2.85rem;
+  max-width: 68rem;
+  font-size: 3.75rem;
   font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 #hsub {
-  max-width: 56rem;
-  max-height: 3.7rem;
-  margin-top: 0.5rem;
+  max-width: 58rem;
+  max-height: 4.15rem;
+  margin-top: 0.65rem;
   overflow: hidden;
-  font-size: 1.38rem;
-  line-height: 1.35;
-  color: rgba(240, 244, 252, 0.82);
+  font-size: 1.48rem;
+  line-height: 1.38;
+  color: rgba(240, 244, 252, 0.84);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
 }
-#hbtn {
-  align-self: flex-start;
-  margin-top: 1.15rem;
-  padding: 0.62rem 1.65rem;
-  border-radius: 999px;
-  font-size: 1.28rem;
-  font-weight: 700;
-  color: #0e1118;
-  background: #ffffff;
-}
-#hdots {
-  position: absolute;
-  right: 2.5rem;
-  bottom: 1.75rem;
-  z-index: 1;
+
+#hero-actions {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 1.35rem;
+}
+#hbtn {
+  position: relative;
+  padding: 0.72rem 1.85rem;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #0b0e14;
+  background: rgba(255, 255, 255, 0.9);
+  border: 2px solid transparent;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition: transform var(--dur) var(--ease);
+}
+#hero.focus #hbtn {
+  background: #ffffff;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow), 0 0.75rem 2rem rgba(0, 0, 0, 0.42);
+  transform: translate3d(0, -0.15rem, 0) scale(1.06);
+}
+
+#hero-nav {
+  display: flex;
+  align-items: center;
+}
+#hero-nav-hint {
+  margin-right: 1.15rem;
+  font-size: 1.12rem;
+  font-weight: 500;
+  color: rgba(235, 240, 250, 0.56);
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+#hero.focus #hero-nav-hint {
+  opacity: 1;
+}
+body[data-hints="0"] #hero-nav-hint,
+body[data-hints="0"] #section-hint {
+  display: none;
+}
+
+#hdots {
+  display: flex;
+  align-items: center;
+  padding: 0.48rem 0.78rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 #hdots i {
   display: block;
   width: 0.65rem;
   height: 0.65rem;
-  margin-left: 0.55rem;
+  margin: 0 0.28rem;
   border-radius: 50%;
+  cursor: pointer;
   background: rgba(255, 255, 255, 0.35);
   transform: translate3d(0, 0, 0) scale(1);
   transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 #hdots i.on {
-  background: #ffffff;
+  background: var(--accent);
   transform: translate3d(0, 0, 0) scale(1.38);
 }
 
-/* ---------- Library Header ---------- */
+/* ---------- Bottom App Shelf + Full Library ---------- */
+#library {
+  position: relative;
+  z-index: 2;
+  margin-top: calc(var(--shelf-h) * -1);
+}
+body[data-hero="0"] #library {
+  margin-top: 0;
+}
+
 #section-bar {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  padding: 0 5rem 1.25rem;
+  padding: 0 5rem 0.85rem;
 }
 #section-title {
-  font-size: 1.65rem;
+  font-size: 1.5rem;
   font-weight: 700;
   letter-spacing: -0.015em;
-  color: rgba(255, 255, 255, 0.92);
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
 }
 #section-count {
-  margin-left: 0.6rem;
-  font-size: 1.3rem;
+  margin-left: 0.55rem;
+  font-size: 1.22rem;
   font-weight: 500;
-  color: rgba(235, 240, 250, 0.45);
+  color: rgba(235, 240, 250, 0.5);
 }
 #section-hint {
   font-size: 1.15rem;
   font-weight: 500;
-  color: rgba(235, 240, 250, 0.48);
+  color: rgba(235, 240, 250, 0.58);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
 }
 
 /* ---------- iOS + Console App Grid ---------- */
@@ -375,8 +500,8 @@ body[data-quality="glass"] #hero {
   position: relative;
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  grid-gap: 1.75rem 1.5rem;
-  gap: 1.75rem 1.5rem;
+  grid-gap: 1.7rem 1.45rem;
+  gap: 1.7rem 1.45rem;
   padding: 0 5rem;
 }
 
@@ -386,24 +511,29 @@ body[data-quality="glass"] #hero {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 15.25rem;
-  padding: 1.15rem 1rem 0.95rem;
+  height: 13.5rem;
+  padding: 0.95rem 0.9rem 0.85rem;
   border-radius: 1.85rem;
   cursor: pointer;
   background: var(--tile-bg);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   transform: translate3d(0, 0, 0) scale(1);
   transition: transform var(--dur) var(--ease);
 }
 body[data-density="5"] .tile {
-  height: 13.75rem;
-  padding: 0.95rem 0.75rem 0.85rem;
-  border-radius: 1.65rem;
+  height: 12.1rem;
+  padding: 0.8rem 0.7rem 0.75rem;
+  border-radius: 1.6rem;
+}
+body[data-density="6"] .tile {
+  height: 10.9rem;
+  padding: 0.65rem 0.55rem 0.6rem;
+  border-radius: 1.45rem;
 }
 body[data-quality="glass"] .tile {
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.025));
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 0.5rem 1.5rem rgba(0, 0, 0, 0.16);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03));
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0.65rem 1.75rem rgba(0, 0, 0, 0.26);
 }
 
 .tile::after {
@@ -414,13 +544,13 @@ body[data-quality="glass"] .tile {
   right: 0;
   bottom: 0;
   border-radius: inherit;
-  border: 2.5px solid rgba(255, 255, 255, 0.95);
+  border: 2.5px solid var(--accent);
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--dur) var(--ease);
 }
 body[data-quality="glass"] .tile::after {
-  box-shadow: 0 0.85rem 2.2rem rgba(90, 160, 255, 0.34), inset 0 0 1.25rem rgba(255, 255, 255, 0.14);
+  box-shadow: 0 0.85rem 2.2rem var(--accent-glow), inset 0 0 1.25rem rgba(255, 255, 255, 0.14);
 }
 
 .tile.focus {
@@ -441,20 +571,24 @@ body[data-quality="glass"] .tile::after {
 
 .icon-wrap {
   position: relative;
-  width: 8.25rem;
-  height: 8.25rem;
-  border-radius: 24%;
+  width: 7.5rem;
+  height: 7.5rem;
+  border-radius: var(--icon-radius);
   overflow: hidden;
   flex-shrink: 0;
   background: var(--icon-bg);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.18);
 }
 body[data-density="5"] .icon-wrap {
-  width: 7rem;
-  height: 7rem;
+  width: 6.4rem;
+  height: 6.4rem;
+}
+body[data-density="6"] .icon-wrap {
+  width: 5.5rem;
+  height: 5.5rem;
 }
 body[data-quality="glass"] .icon-wrap {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 0.6rem 1.4rem rgba(0, 0, 0, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 0.6rem 1.4rem rgba(0, 0, 0, 0.28);
 }
 
 .icon-wrap img {
@@ -464,7 +598,6 @@ body[data-quality="glass"] .icon-wrap {
   object-fit: contain;
 }
 
-/* Liquid glass specular sweep */
 .icon-wrap::before {
   content: "";
   position: absolute;
@@ -483,8 +616,8 @@ body[data-quality="glass"] .tile.focus .icon-wrap::before {
 
 .pin-dot {
   position: absolute;
-  top: 0.55rem;
-  right: 0.55rem;
+  top: 0.52rem;
+  right: 0.52rem;
   width: 0.72rem;
   height: 0.72rem;
   border-radius: 50%;
@@ -498,23 +631,67 @@ body[data-quality="glass"] .tile.focus .icon-wrap::before {
 
 .tile-lbl {
   width: 100%;
-  margin-top: 0.95rem;
-  font-size: 1.38rem;
+  margin-top: 0.82rem;
+  font-size: 1.32rem;
   font-weight: 500;
   line-height: 1.2;
   text-align: center;
-  color: rgba(240, 244, 252, 0.72);
+  color: rgba(240, 244, 252, 0.76);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 body[data-density="5"] .tile-lbl {
-  margin-top: 0.8rem;
-  font-size: 1.28rem;
+  margin-top: 0.7rem;
+  font-size: 1.22rem;
+}
+body[data-density="6"] .tile-lbl {
+  margin-top: 0.6rem;
+  font-size: 1.12rem;
 }
 .tile.focus .tile-lbl {
   color: #ffffff;
   font-weight: 600;
+}
+body[data-labels="focus"] .tile-lbl {
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+body[data-labels="focus"] .tile.focus .tile-lbl,
+body[data-labels="focus"] .tile.lift .tile-lbl {
+  opacity: 1;
+}
+body[data-labels="none"] .tile-lbl {
+  display: none;
+}
+
+body[data-tile-style="minimal"] .tile,
+body[data-quality="glass"][data-tile-style="minimal"] .tile {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+body[data-tile-style="minimal"] .tile::after {
+  border-color: transparent;
+  box-shadow: none;
+}
+body[data-tile-style="minimal"] .tile.focus .icon-wrap {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2.5px var(--accent), 0 0.85rem 2rem var(--accent-glow);
+}
+body[data-tile-style="minimal"] .tile.lift .icon-wrap {
+  border-color: #ffd466;
+  box-shadow: 0 0 0 2.5px #ffd466, 0 0.85rem 2rem rgba(255, 212, 102, 0.35);
+}
+
+body[data-focus-style="subtle"] .tile.focus {
+  transform: translate3d(0, 0, 0) scale(1.025);
+}
+body[data-focus-style="glow"] .tile.focus {
+  transform: translate3d(0, -0.5rem, 0) scale(1.08);
+}
+body[data-focus-style="glow"] .tile.focus::after {
+  box-shadow: 0 0 2.2rem var(--accent-glow), inset 0 0 1.4rem rgba(255, 255, 255, 0.16);
 }
 
 #empty {
@@ -652,6 +829,7 @@ body.dopen #drawer {
   transition: opacity var(--dur) var(--ease);
 }
 .row.focus::after {
+  border-color: var(--accent);
   opacity: 1;
 }
 .row > * {
@@ -671,7 +849,7 @@ body.dopen #drawer {
   color: rgba(235, 240, 250, 0.62);
 }
 .row.focus .v {
-  color: #66d4ff;
+  color: var(--accent);
 }
 .row .chev {
   display: block;
@@ -683,7 +861,7 @@ body.dopen #drawer {
   transform: rotate(45deg);
 }
 .row.focus .chev {
-  border-color: #66d4ff;
+  border-color: var(--accent);
 }
 
 /* iOS Toggle Switch */
@@ -733,6 +911,141 @@ body.dopen #drawer {
   white-space: pre-line;
 }
 
+#drawer-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+#drawer.mgr-mode #drawer-main {
+  display: none;
+}
+#mgr-view {
+  display: none;
+  flex-direction: column;
+}
+#drawer.mgr-mode #mgr-view {
+  display: flex;
+}
+#mgr-head {
+  flex-shrink: 0;
+  margin-bottom: 1.15rem;
+}
+#mgr-title {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+#mgr-hint {
+  margin-top: 0.35rem;
+  font-size: 1.1rem;
+  line-height: 1.4;
+  color: rgba(235, 240, 250, 0.6);
+}
+#mgr-list {
+  flex-shrink: 0;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.065);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.mgr-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.75rem;
+  padding: 0.55rem 1.15rem;
+  cursor: pointer;
+  font-size: 1.25rem;
+}
+.mgr-row + .mgr-row {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.mgr-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+}
+.mgr-row.focus::before {
+  opacity: 0.13;
+}
+.mgr-row::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border: 2px solid var(--accent);
+  border-radius: 0.25rem;
+  opacity: 0;
+  pointer-events: none;
+}
+.mgr-row.focus::after {
+  opacity: 1;
+}
+.mgr-left {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+}
+.mgr-idx {
+  width: 2.1rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: rgba(235, 240, 250, 0.45);
+  flex-shrink: 0;
+}
+.mgr-ico {
+  width: 2.3rem;
+  height: 2.3rem;
+  margin-right: 0.85rem;
+  border-radius: var(--icon-radius);
+  background: var(--icon-bg);
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.mgr-name {
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mgr-row.is-hidden .mgr-name,
+.mgr-row.is-hidden .mgr-ico {
+  opacity: 0.42;
+}
+.mgr-badge {
+  position: relative;
+  z-index: 1;
+  margin-left: 0.75rem;
+  padding: 0.22rem 0.72rem;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(235, 240, 250, 0.75);
+}
+.mgr-row.is-pin .mgr-badge {
+  background: rgba(255, 212, 102, 0.2);
+  color: #ffd466;
+}
+.mgr-row.is-hidden .mgr-badge {
+  background: rgba(255, 105, 97, 0.2);
+  color: #ff6961;
+}
+
 /* ---------- Long-press Context Menu ---------- */
 #menu {
   position: fixed;
@@ -772,7 +1085,7 @@ body[data-quality="glass"] #menu {
   width: 3.5rem;
   height: 3.5rem;
   margin-right: 1rem;
-  border-radius: 24%;
+  border-radius: var(--icon-radius);
   background: var(--icon-bg);
   border: 1px solid rgba(255, 255, 255, 0.16);
   object-fit: contain;
@@ -831,12 +1144,12 @@ body[data-quality="glass"] #toast {
 
 @media (max-width: 720px) {
   #topbar, #section-bar, #grid { padding-left: 2rem; padding-right: 2rem; }
-  #hero { margin-left: 2rem; margin-right: 2rem; }
+  #hero-content { left: 2rem; right: 2rem; }
   #drawer { top: 1rem; right: 1rem; bottom: 1rem; left: 1rem; width: auto; max-width: none; }
 }
 </style>
 </head>
-<body data-quality="performance" data-theme="slate" data-hero="1" data-density="4" data-clock="12" data-hide-non-tv="0" data-sound="1">
+<body data-quality="performance" data-theme="slate" data-accent="blue" data-icon-shape="squircle" data-tile-style="pod" data-focus-style="scale" data-hero="1" data-hero-feed="live" data-hero-dim="balanced" data-density="4" data-labels="all" data-hints="1" data-clock="12" data-clock-pos="left" data-show-date="1" data-hide-non-tv="0" data-sound="1">
 
   <header id="topbar">
     <div id="clock-wrap">
@@ -850,55 +1163,103 @@ body[data-quality="glass"] #toast {
     </div>
   </header>
 
+  <div id="viewport">
   <main id="scroller">
     <section id="hero">
-      <img id="himg" alt="">
-      <div id="hshade"></div>
-      <div id="htag" class="ht"></div>
-      <div id="htitle" class="ht"></div>
-      <div id="hsub" class="ht"></div>
-      <div id="hbtn" class="ht"></div>
-      <div id="hdots"></div>
+      <div id="hero-visual">
+        <img id="himg" alt="">
+        <div id="hshade"></div>
+      </div>
+      <div id="hero-content">
+        <div id="htag" class="ht"></div>
+        <div id="htitle" class="ht"></div>
+        <div id="hsub" class="ht"></div>
+        <div id="hero-actions">
+          <div id="hbtn" class="ht"></div>
+          <div id="hero-nav">
+            <div id="hero-nav-hint">&#8592; &#8594; Browse &middot; &#8595; Apps</div>
+            <div id="hdots"></div>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <div id="section-bar">
-      <div><span id="section-title">Apps</span><span id="section-count"></span></div>
-      <div id="section-hint">OK Launch &middot; Hold OK Options</div>
+    <div id="library">
+      <div id="section-bar">
+        <div><span id="section-title">Apps</span><span id="section-count"></span></div>
+        <div id="section-hint">OK Launch &middot; Hold OK Options &middot; &#8595; Full List</div>
+      </div>
+      <section id="grid"></section>
+      <div id="empty"></div>
     </div>
-
-    <section id="grid"></section>
-    <div id="empty"></div>
   </main>
+  </div>
 
   <div id="scrim"></div>
 
   <aside id="drawer">
-    <div id="dtitle">Launcher Settings</div>
+    <div id="drawer-main">
+      <div id="dtitle">Launcher Settings</div>
 
-    <div class="s-section-label">Appearance</div>
-    <div class="s-group">
-      <div class="row" data-opt="quality"><span class="l">Visual Quality</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
-      <div class="row" data-opt="theme"><span class="l">Wallpaper</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
+      <div class="s-section-label">Appearance</div>
+      <div class="s-group">
+        <div class="row" data-opt="quality"><span class="l">Visual Quality</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
+        <div class="row" data-opt="theme"><span class="l">Wallpaper</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
+        <div class="row" data-opt="accent"><span class="l">Accent Color</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
+        <div class="row" data-opt="iconShape"><span class="l">Icon Shape</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
+        <div class="row" data-opt="uiScale"><span class="l">UI Scale</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
+        <div class="row" data-opt="focusStyle"><span class="l">Focus Effect</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
+      </div>
+
+      <div class="s-section-label">Home &amp; Spotlight</div>
+      <div class="s-group">
+        <div class="row" data-opt="hero"><span class="l">Full-Screen Spotlight</span><span class="r"><span class="switch"></span></span></div>
+        <div class="row" data-opt="heroFeed"><span class="l">Spotlight Content</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
+        <div class="row" data-opt="heroTimer"><span class="l">Auto-Rotate Interval</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
+        <div class="row" data-opt="heroDim"><span class="l">Backdrop Contrast</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
+        <div class="row" data-opt="startFocus"><span class="l">Default Start Focus</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
+      </div>
+
+      <div class="s-section-label">Apps &amp; Layout</div>
+      <div class="s-group">
+        <div class="row act" data-act="manageApps"><span class="l">Manage Apps (Order &amp; Hide)</span><span class="r"><span class="v" id="mgr-count"></span><i class="chev"></i></span></div>
+        <div class="row" data-opt="appSort"><span class="l">App Sort Mode</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
+        <div class="row" data-opt="density"><span class="l">Grid Density</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
+        <div class="row" data-opt="tileStyle"><span class="l">Tile Card Style</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
+        <div class="row" data-opt="labels"><span class="l">App Labels</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
+        <div class="row" data-opt="hints"><span class="l">Navigation Hints</span><span class="r"><span class="switch"></span></span></div>
+        <div class="row" data-opt="hideNonTv"><span class="l">Hide Non-TV Apps</span><span class="r"><span class="switch"></span></span></div>
+      </div>
+
+      <div class="s-section-label">Clock &amp; Audio</div>
+      <div class="s-group">
+        <div class="row" data-opt="clock"><span class="l">Clock Format</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
+        <div class="row" data-opt="clockPos"><span class="l">Clock Alignment</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
+        <div class="row" data-opt="showDate"><span class="l">Show Date</span><span class="r"><span class="switch"></span></span></div>
+        <div class="row" data-opt="sound"><span class="l">Sound Effects</span><span class="r"><span class="switch"></span></span></div>
+        <div class="row" data-opt="sfxVol"><span class="l">SFX Loudness</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
+        <div class="row" data-opt="sfxStyle"><span class="l">SFX Sound Profile</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
+      </div>
+
+      <div class="s-section-label">System</div>
+      <div class="s-group">
+        <div class="row act" data-act="reload"></div>
+        <div class="row act" data-act="resetOrder"></div>
+        <div class="row act" data-act="unhideAll"></div>
+        <div class="row act" data-act="rollback"></div>
+        <div class="row act" data-act="settings"></div>
+      </div>
+
+      <div id="info"></div>
     </div>
 
-    <div class="s-section-label">Layout &amp; Audio</div>
-    <div class="s-group">
-      <div class="row" data-opt="hero"><span class="l">Spotlight Banner</span><span class="r"><span class="switch"></span></span></div>
-      <div class="row" data-opt="heroFeed"><span class="l">Spotlight Content</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
-      <div class="row" data-opt="density"><span class="l">Grid Density</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
-      <div class="row" data-opt="clock"><span class="l">Clock Format</span><span class="r"><span class="v"></span><i class="chev"></i></span></div>
-      <div class="row" data-opt="hideNonTv"><span class="l">Hide Non-TV Apps</span><span class="r"><span class="switch"></span></span></div>
-      <div class="row" data-opt="sound"><span class="l">Sound Effects</span><span class="r"><span class="switch"></span></span></div>
+    <div id="mgr-view">
+      <div id="mgr-head">
+        <div id="mgr-title">Manage Apps</div>
+        <div id="mgr-hint">&#8592; &#8594; Move Position &middot; OK Cycle (Visible / Pin / Hide) &middot; Back Done</div>
+      </div>
+      <div id="mgr-list"></div>
     </div>
-
-    <div class="s-section-label">System</div>
-    <div class="s-group">
-      <div class="row act" data-act="reload"></div>
-      <div class="row act" data-act="rollback"></div>
-      <div class="row act" data-act="settings"></div>
-    </div>
-
-    <div id="info"></div>
   </aside>
 
   <div id="menu">
@@ -936,24 +1297,31 @@ body[data-quality="glass"] #toast {
   var gearEl = byId('gear');
   var scrollEl = byId('scroller');
   var heroEl = byId('hero');
+  var heroVisEl = byId('hero-visual');
   var himgEl = byId('himg');
   var htagEl = byId('htag');
   var htitleEl = byId('htitle');
   var hsubEl = byId('hsub');
   var hbtnEl = byId('hbtn');
   var hdotsEl = byId('hdots');
+  var libEl = byId('library');
   var countEl = byId('section-count');
+  var hintEl = byId('section-hint');
   var gridEl = byId('grid');
   var emptyEl = byId('empty');
   var scrimEl = byId('scrim');
   var drawerEl = byId('drawer');
+  var drawerMainEl = byId('drawer-main');
+  var mgrViewEl = byId('mgr-view');
+  var mgrListEl = byId('mgr-list');
+  var mgrCountEl = byId('mgr-count');
   var infoEl = byId('info');
   var toastEl = byId('toast');
   var menuEl = byId('menu');
   var miconEl = byId('micon');
   var mtitleEl = byId('mtitle');
 
-  var drawerRows = Array.prototype.slice.call(drawerEl.querySelectorAll('.row'));
+  var drawerRows = Array.prototype.slice.call(drawerMainEl.querySelectorAll('.row'));
   var menuRows = Array.prototype.slice.call(menuEl.querySelectorAll('.row'));
 
   /* ------------------------------------------------------------------ */
@@ -1041,27 +1409,59 @@ body[data-quality="glass"] #toast {
   /* Settings                                                           */
   /* ------------------------------------------------------------------ */
   var OPTS = {
-    quality:   { attr: 'data-quality',     vals: [['performance', 'Performance'], ['glass', 'Liquid Glass']] },
-    theme:     { attr: 'data-theme',       vals: [['oled', 'OLED Pitch Black'], ['slate', 'Midnight Slate'], ['ocean', 'Deep Ocean'], ['aurora', 'Ambient Aurora']] },
-    hero:      { attr: 'data-hero',        vals: [['1', 'On'], ['0', 'Off']], isSwitch: true },
-    heroFeed:  { attr: 'data-hero-feed',   vals: [['live', 'Live Streaming'], ['static', 'App Highlights']] },
-    density:   { attr: 'data-density',     vals: [['4', '4 Columns (Large)'], ['5', '5 Columns (Compact)']] },
-    clock:     { attr: 'data-clock',       vals: [['12', '12-Hour'], ['24', '24-Hour']] },
-    hideNonTv: { attr: 'data-hide-non-tv', vals: [['0', 'Off'], ['1', 'On']], isSwitch: true },
-    sound:     { attr: 'data-sound',       vals: [['1', 'On'], ['0', 'Off']], isSwitch: true }
+    quality:    { attr: 'data-quality',     vals: [['performance', 'Performance'], ['glass', 'Liquid Glass']] },
+    theme:      { attr: 'data-theme',       vals: [['oled', 'OLED Pitch Black'], ['slate', 'Midnight Slate'], ['ocean', 'Deep Ocean'], ['aurora', 'Ambient Aurora'], ['crimson', 'Crimson Velvet'], ['forest', 'Forest Emerald'], ['sunset', 'Sunset Dusk']] },
+    accent:     { attr: 'data-accent',      vals: [['blue', 'Sky Blue'], ['indigo', 'Indigo'], ['emerald', 'Emerald'], ['gold', 'Amber Gold'], ['rose', 'Rose'], ['white', 'Pure White']] },
+    iconShape:  { attr: 'data-icon-shape',  vals: [['squircle', 'iOS Squircle'], ['card', 'Console Card'], ['circle', 'Circle']] },
+    uiScale:    { attr: 'data-ui-scale',    vals: [['standard', 'Standard (100%)'], ['large', 'Large (108%)'], ['compact', 'Compact (92%)']] },
+    focusStyle: { attr: 'data-focus-style', vals: [['scale', 'Scale + Ring'], ['glow', 'Glow + Lift'], ['subtle', 'Subtle Ring']] },
+    hero:       { attr: 'data-hero',        vals: [['1', 'On'], ['0', 'Off']], isSwitch: true },
+    heroFeed:   { attr: 'data-hero-feed',   vals: [['live', 'Live Streaming'], ['static', 'App Highlights']] },
+    heroTimer:  { attr: 'data-hero-timer',  vals: [['9000', '9 Seconds'], ['15000', '15 Seconds'], ['6000', '6 Seconds'], ['0', 'Off']] },
+    heroDim:    { attr: 'data-hero-dim',    vals: [['balanced', 'Balanced'], ['dark', 'Cinematic Dark'], ['vivid', 'Vivid Artwork']] },
+    startFocus: { attr: 'data-start-focus', vals: [['grid', 'App Shelf'], ['hero', 'Spotlight Hero']] },
+    appSort:    { attr: 'data-app-sort',    vals: [['custom', 'Custom Order'], ['az', 'Name (A to Z)'], ['za', 'Name (Z to A)'], ['pinned', 'Pinned First']] },
+    density:    { attr: 'data-density',     vals: [['4', '4 Columns (Large)'], ['5', '5 Columns (Compact)'], ['6', '6 Columns (Dense)']] },
+    tileStyle:  { attr: 'data-tile-style',  vals: [['pod', 'Console Pod'], ['minimal', 'Minimal Icons']] },
+    labels:     { attr: 'data-labels',      vals: [['all', 'Always Show'], ['focus', 'Focused Only'], ['none', 'Hide Labels']] },
+    hints:      { attr: 'data-hints',       vals: [['1', 'On'], ['0', 'Off']], isSwitch: true },
+    hideNonTv:  { attr: 'data-hide-non-tv', vals: [['0', 'Off'], ['1', 'On']], isSwitch: true },
+    clock:      { attr: 'data-clock',       vals: [['12', '12-Hour'], ['24', '24-Hour']] },
+    clockPos:   { attr: 'data-clock-pos',   vals: [['left', 'Left'], ['center', 'Center']] },
+    showDate:   { attr: 'data-show-date',   vals: [['1', 'On'], ['0', 'Off']], isSwitch: true },
+    sound:      { attr: 'data-sound',       vals: [['1', 'On'], ['0', 'Off']], isSwitch: true },
+    sfxVol:     { attr: 'data-sfx-vol',     vals: [['1.2', 'Loud'], ['1.65', 'Max'], ['0.8', 'Normal']] },
+    sfxStyle:   { attr: 'data-sfx-style',   vals: [['console', 'Console Modern'], ['ios', 'iOS Crisp'], ['retro', 'Retro Arcade']] }
   };
   var DEFAULTS = {
     quality: 'performance',
     theme: 'slate',
+    accent: 'blue',
+    iconShape: 'squircle',
+    uiScale: 'standard',
+    focusStyle: 'scale',
     hero: '1',
     heroFeed: 'live',
+    heroTimer: '9000',
+    heroDim: 'balanced',
+    startFocus: 'grid',
+    appSort: 'custom',
     density: '4',
-    clock: '12',
+    tileStyle: 'pod',
+    labels: 'all',
+    hints: '1',
     hideNonTv: '0',
-    sound: '1'
+    clock: '12',
+    clockPos: 'left',
+    showDate: '1',
+    sound: '1',
+    sfxVol: '1.2',
+    sfxStyle: 'console'
   };
   var ACT_BASE = {
     reload: 'Reload UI Now',
+    resetOrder: 'Reset Custom App Order',
+    unhideAll: 'Unhide All Hidden Apps',
     rollback: 'Rollback to Bundled UI',
     settings: 'Open Sony Android Settings'
   };
@@ -1089,6 +1489,7 @@ body[data-quality="glass"] #toast {
         body.setAttribute(OPTS[k].attr, settings[k]);
       }
     }
+    doc.documentElement.setAttribute('data-ui-scale', settings.uiScale || 'standard');
     if (settings.hideNonTv === '1') filterBadgeEl.classList.add('show');
     else filterBadgeEl.classList.remove('show');
   }
@@ -1113,7 +1514,7 @@ body[data-quality="glass"] #toast {
     }
   }
 
-  function cols() { return settings.density === '5' ? 5 : 4; }
+  function cols() { return settings.density === '6' ? 6 : (settings.density === '5' ? 5 : 4); }
   function heroEnabled() { return settings.hero === '1'; }
 
   /* ------------------------------------------------------------------ */
@@ -1124,17 +1525,24 @@ body[data-quality="glass"] #toast {
   if (Object.prototype.toString.call(pinned) !== '[object Array]') pinned = [];
   var order = store.getJson('appOrder', []);
   if (Object.prototype.toString.call(order) !== '[object Array]') order = [];
+  var hidden = store.getJson('hiddenPackages', []);
+  if (Object.prototype.toString.call(hidden) !== '[object Array]') hidden = [];
 
   var idx = 0;
   var zone = 'grid'; // 'hero' | 'grid' | 'gear' | 'drawer' | 'menu'
   var backZone = 'grid';
   var dIdx = 0;
   var mIdx = 0;
+  var drawerMode = 'settings'; // 'settings' | 'apps'
+  var mgrIdx = 0;
+  var mgrRows = [];
   var drawerOpen = false;
   var moving = false;
   var pending = 0;
   var rbArmed = false;
   var rbTimer = 0;
+  var ordArmed = false;
+  var ordTimer = 0;
   var toastTimer = 0;
   var lastBack = 0;
   var lastScan = 0;
@@ -1149,6 +1557,7 @@ body[data-quality="glass"] #toast {
   var lastTick = 0;
 
   function isPinned(p) { return pinned.indexOf(p) !== -1; }
+  function isHidden(p) { return hidden.indexOf(p) !== -1; }
 
   /* ------------------------------------------------------------------ */
   /* Toast                                                              */
@@ -1207,7 +1616,7 @@ body[data-quality="glass"] #toast {
         comp.attack.value = 0.002;
         comp.release.value = 0.12;
         var master = actx.createGain();
-        master.gain.value = 1.15;
+        master.gain.value = parseFloat(settings.sfxVol) || 1.2;
         master.connect(comp);
         comp.connect(actx.destination);
         sfxBus = master;
@@ -1243,28 +1652,51 @@ body[data-quality="glass"] #toast {
       var n = Date.now();
       if (n - lastTick < 45) return;
       lastTick = n;
-      tone(680, 420, 0.065, 0.45, 'triangle');
-      tone(1020, 760, 0.045, 0.2, 'sine');
+      if (settings.sfxStyle === 'ios') {
+        tone(1100, 840, 0.045, 0.42, 'sine');
+      } else if (settings.sfxStyle === 'retro') {
+        tone(520, 680, 0.055, 0.38, 'square');
+      } else {
+        tone(680, 420, 0.065, 0.45, 'triangle');
+        tone(1020, 760, 0.045, 0.2, 'sine');
+      }
     },
     edge: function () {
-      tone(175, 95, 0.11, 0.56, 'triangle');
+      if (settings.sfxStyle === 'retro') tone(140, 80, 0.12, 0.42, 'square');
+      else tone(175, 95, 0.11, 0.56, 'triangle');
     },
     select: function () {
-      tone(587, 880, 0.1, 0.52, 'triangle');
-      tone(880, 1318, 0.16, 0.46, 'sine', 0.06);
+      if (settings.sfxStyle === 'ios') {
+        tone(880, 1320, 0.09, 0.48, 'sine');
+      } else if (settings.sfxStyle === 'retro') {
+        tone(523, 784, 0.08, 0.4, 'square');
+        tone(784, 1046, 0.12, 0.36, 'square', 0.06);
+      } else {
+        tone(587, 880, 0.1, 0.52, 'triangle');
+        tone(880, 1318, 0.16, 0.46, 'sine', 0.06);
+      }
     },
     back: function () {
-      tone(620, 340, 0.11, 0.48, 'triangle');
+      if (settings.sfxStyle === 'ios') tone(740, 460, 0.085, 0.42, 'sine');
+      else if (settings.sfxStyle === 'retro') tone(440, 220, 0.1, 0.36, 'square');
+      else tone(620, 340, 0.11, 0.48, 'triangle');
     },
     open: function () {
-      tone(440, 660, 0.15, 0.44, 'sine');
-      tone(554, 880, 0.17, 0.36, 'triangle', 0.03);
+      if (settings.sfxStyle === 'retro') {
+        tone(330, 660, 0.12, 0.36, 'square');
+      } else {
+        tone(440, 660, 0.15, 0.44, 'sine');
+        tone(554, 880, 0.17, 0.36, 'triangle', 0.03);
+      }
     },
     close: function () {
-      tone(660, 392, 0.14, 0.45, 'sine');
+      if (settings.sfxStyle === 'retro') tone(520, 260, 0.11, 0.34, 'square');
+      else tone(660, 392, 0.14, 0.45, 'sine');
     },
     toggle: function () {
-      tone(760, 1140, 0.075, 0.5, 'triangle');
+      if (settings.sfxStyle === 'ios') tone(920, 1280, 0.06, 0.46, 'sine');
+      else if (settings.sfxStyle === 'retro') tone(660, 990, 0.065, 0.36, 'square');
+      else tone(760, 1140, 0.075, 0.5, 'triangle');
     },
     lift: function () {
       tone(420, 840, 0.12, 0.52, 'sine');
@@ -1354,14 +1786,34 @@ body[data-quality="glass"] #toast {
 
   function buildView() {
     var all = fullOrder(), out = [], i;
-    if (settings.hideNonTv !== '1') {
-      view = all;
-      return;
-    }
     for (i = 0; i < all.length; i++) {
-      if (all[i].isTvApp !== false) out.push(all[i]);
+      if (isHidden(all[i].packageName)) continue;
+      if (settings.hideNonTv === '1' && all[i].isTvApp === false) continue;
+      out.push(all[i]);
+    }
+    if (settings.appSort === 'az') {
+      out.sort(function (a, b) {
+        var an = a.name.toLowerCase(), bn = b.name.toLowerCase();
+        return an < bn ? -1 : (an > bn ? 1 : 0);
+      });
+    } else if (settings.appSort === 'za') {
+      out.sort(function (a, b) {
+        var an = a.name.toLowerCase(), bn = b.name.toLowerCase();
+        return an > bn ? -1 : (an < bn ? 1 : 0);
+      });
+    } else if (settings.appSort === 'pinned') {
+      out.sort(function (a, b) {
+        var ap = isPinned(a.packageName) ? 0 : 1;
+        var bp = isPinned(b.packageName) ? 0 : 1;
+        if (ap !== bp) return ap - bp;
+        var an = a.name.toLowerCase(), bn = b.name.toLowerCase();
+        return an < bn ? -1 : (an > bn ? 1 : 0);
+      });
     }
     view = out;
+    if (mgrCountEl) {
+      mgrCountEl.textContent = hidden.length ? (apps.length + ' (' + hidden.length + ' hidden)') : (apps.length + ' apps');
+    }
   }
 
   function syncTiles() {
@@ -1414,30 +1866,41 @@ body[data-quality="glass"] #toast {
     y = Math.round(y);
     if (y === scrollY) return;
     scrollY = y;
+    if (y > 10) body.classList.add('scrolled');
+    else body.classList.remove('scrolled');
     scrollEl.style.transform = 'translate3d(0,' + (-y) + 'px,0)';
   }
 
   function ensureTileVisible() {
     var t = tileOf(idx);
     if (!t) return;
-    if (Math.floor(idx / cols()) === 0) { scrollToY(0); return; }
+    var row = Math.floor(idx / cols());
+    if (row === 0) { scrollToY(0); return; }
     var R = window.innerWidth / 120;
     var vh = window.innerHeight;
-    var tt = gridEl.offsetTop + t.offsetTop;
+    var sRect = scrollEl.getBoundingClientRect();
+    var tRect = t.getBoundingClientRect();
+    var tt = tRect.top - sRect.top;
     var tb = tt + t.offsetHeight;
     var y = scrollY;
+    if (heroEnabled() && y === 0) {
+      var libTop = libEl.getBoundingClientRect().top - sRect.top;
+      y = libTop - 10.25 * R;
+    }
     if (tt < y + 10.5 * R) y = tt - 10.5 * R;
-    else if (tb > y + vh - 3.5 * R) y = tb - vh + 3.5 * R;
+    else if (tb > y + vh - 3.25 * R) y = tb - vh + 3.25 * R;
     scrollToY(y);
   }
 
   function ensureDrawerRowVisible() {
-    if (dIdx === 0) { drawerEl.scrollTop = 0; return; }
-    if (dIdx === drawerRows.length - 1) {
+    var list = drawerMode === 'apps' ? mgrRows : drawerRows;
+    var activeIdx = drawerMode === 'apps' ? mgrIdx : dIdx;
+    if (activeIdx === 0) { drawerEl.scrollTop = 0; return; }
+    if (activeIdx === list.length - 1) {
       drawerEl.scrollTop = Math.max(0, drawerEl.scrollHeight - drawerEl.clientHeight);
       return;
     }
-    var r = drawerRows[dIdx];
+    var r = list[activeIdx];
     if (!r || !r.getBoundingClientRect) return;
     var dr = drawerEl.getBoundingClientRect();
     var rr = r.getBoundingClientRect();
@@ -1454,7 +1917,7 @@ body[data-quality="glass"] #toast {
     if (zone === 'grid' || zone === 'menu') el = tileOf(idx);
     else if (zone === 'hero') el = heroEnabled() ? heroEl : tileOf(idx);
     else if (zone === 'gear') el = gearEl;
-    else if (zone === 'drawer') el = drawerRows[dIdx];
+    else if (zone === 'drawer') el = drawerMode === 'apps' ? mgrRows[mgrIdx] : drawerRows[dIdx];
 
     setFocus(el);
 
@@ -1538,6 +2001,12 @@ body[data-quality="glass"] #toast {
   function moveApp(j) {
     var a = view[idx], b = view[j];
     if (!a || !b) return;
+    if (settings.appSort !== 'custom') {
+      settings.appSort = 'custom';
+      store.setJson('launcherSettings', settings);
+      applySettings();
+      paintSettingRows();
+    }
     var first = snapshot(), all = fullOrder(), p = all.indexOf(a), q = all.indexOf(b);
     all.splice(p, 1);
     all.splice(q, 0, a);
@@ -1648,7 +2117,7 @@ body[data-quality="glass"] #toast {
       htagEl.textContent = h.tag || '';
       htitleEl.textContent = h.title || '';
       hsubEl.textContent = h.sub || '';
-      heroEl.style.background = 'linear-gradient(125deg,' + (colorOk(h.c1) ? h.c1 : '#2b3a55') + ',' + (colorOk(h.c2) ? h.c2 : '#121826') + ')';
+      heroVisEl.style.background = 'linear-gradient(135deg,' + (colorOk(h.c1) ? h.c1 : '#2b3a55') + ',' + (colorOk(h.c2) ? h.c2 : '#121826') + ')';
       himgEl.style.opacity = '0';
       if (h.img) {
         himgEl.onload = function () { himgEl.style.opacity = '1'; };
@@ -1660,6 +2129,7 @@ body[data-quality="glass"] #toast {
       paintHeroBtn();
       for (var d = 0; d < hdotsEl.children.length; d++) {
         hdotsEl.children[d].className = d === hi ? 'on' : '';
+        hdotsEl.children[d]._hi = d;
       }
       heroEl.classList.remove('swap');
     };
@@ -1839,6 +2309,17 @@ body[data-quality="glass"] #toast {
     else loadLiveShows();
   }
 
+  function startHeroTimer() {
+    clearInterval(hTimer);
+    var ms = parseInt(settings.heroTimer, 10);
+    if (!ms || ms < 2000) return;
+    hTimer = setInterval(function () {
+      if (!heroEnabled() || doc.hidden || drawerOpen || moving || zone === 'menu' || heroes.length < 2) return;
+      if (scrollY > window.innerHeight * 0.25) return;
+      showHero(hi + 1, false);
+    }, ms);
+  }
+
   function initHero() {
     var cachedH = store.getJson('heroCache', null);
     if (settings.heroFeed === 'static' || !setHeroes(cachedH, false)) {
@@ -1846,12 +2327,7 @@ body[data-quality="glass"] #toast {
       buildDots();
       showHero(0, true);
     }
-    clearInterval(hTimer);
-    hTimer = setInterval(function () {
-      if (!heroEnabled() || doc.hidden || drawerOpen || moving || zone === 'menu' || heroes.length < 2) return;
-      if (scrollY > window.innerHeight * 0.25) return;
-      showHero(hi + 1, false);
-    }, HERO_MS);
+    startHeroTimer();
     if (settings.heroFeed === 'live') {
       setTimeout(function () { refreshHeroFeed(false); }, HAS ? 1800 : 250);
     }
@@ -1936,8 +2412,10 @@ body[data-quality="glass"] #toast {
   function paintActs() {
     for (var i = 0; i < drawerRows.length; i++) {
       var act = drawerRows[i].getAttribute('data-act');
-      if (!act) continue;
+      if (!act || act === 'manageApps') continue;
       if (act === 'reload') drawerRows[i].textContent = ACT_BASE.reload + (pending ? ' (v' + pending + ' ready)' : '');
+      else if (act === 'resetOrder') drawerRows[i].textContent = ordArmed ? 'Press Enter again to reset order' : ACT_BASE.resetOrder;
+      else if (act === 'unhideAll') drawerRows[i].textContent = ACT_BASE.unhideAll + (hidden.length ? ' (' + hidden.length + ')' : '');
       else if (act === 'rollback') drawerRows[i].textContent = rbArmed ? 'Press Enter again to confirm' : ACT_BASE.rollback;
       else if (act === 'settings') drawerRows[i].textContent = ACT_BASE.settings;
     }
@@ -1945,7 +2423,11 @@ body[data-quality="glass"] #toast {
 
   function disarm() {
     clearTimeout(rbTimer);
-    if (rbArmed) { rbArmed = false; paintActs(); }
+    clearTimeout(ordTimer);
+    var changed = false;
+    if (rbArmed) { rbArmed = false; changed = true; }
+    if (ordArmed) { ordArmed = false; changed = true; }
+    if (changed) paintActs();
   }
 
   function refreshInfo() {
@@ -1959,8 +2441,128 @@ body[data-quality="glass"] #toast {
       (pending ? '\nUpdate ready: v' + pending : '');
   }
 
+  function buildMgrList() {
+    var all = fullOrder();
+    while (mgrListEl.firstChild) mgrListEl.removeChild(mgrListEl.firstChild);
+    mgrRows = [];
+    for (var i = 0; i < all.length; i++) {
+      (function (ri, app) {
+        var p = app.packageName;
+        var pin = isPinned(p);
+        var hid = isHidden(p);
+        var row = doc.createElement('div');
+        row.className = 'mgr-row' + (pin ? ' is-pin' : '') + (hid ? ' is-hidden' : '');
+
+        var left = doc.createElement('div');
+        left.className = 'mgr-left';
+        var num = doc.createElement('span');
+        num.className = 'mgr-idx';
+        num.textContent = (ri + 1) + '.';
+        var ico = doc.createElement('img');
+        ico.className = 'mgr-ico';
+        ico.alt = '';
+        ico.src = app.icon || BLANK;
+        var nm = doc.createElement('span');
+        nm.className = 'mgr-name';
+        nm.textContent = app.name;
+        left.appendChild(num);
+        left.appendChild(ico);
+        left.appendChild(nm);
+
+        var badge = doc.createElement('span');
+        badge.className = 'mgr-badge';
+        badge.textContent = hid ? 'Hidden' : (pin ? 'Pinned' : 'Visible');
+
+        row.appendChild(left);
+        row.appendChild(badge);
+        row.addEventListener('click', function () {
+          wakeAudio();
+          if (!drawerOpen || drawerMode !== 'apps') return;
+          mgrIdx = ri;
+          paintFocus();
+          cycleMgrState(ri);
+        });
+        mgrListEl.appendChild(row);
+        mgrRows.push(row);
+      })(i, all[i]);
+    }
+    if (mgrIdx >= mgrRows.length) mgrIdx = Math.max(0, mgrRows.length - 1);
+  }
+
+  function openManageApps() {
+    drawerMode = 'apps';
+    mgrIdx = 0;
+    drawerEl.classList.add('mgr-mode');
+    drawerEl.scrollTop = 0;
+    buildMgrList();
+    SFX.open();
+    paintFocus();
+  }
+
+  function closeManageApps() {
+    drawerMode = 'settings';
+    drawerEl.classList.remove('mgr-mode');
+    SFX.back();
+    paintActs();
+    paintFocus();
+  }
+
+  function shiftMgrApp(dir) {
+    var all = fullOrder();
+    var targetIdx = mgrIdx + dir;
+    if (targetIdx < 0 || targetIdx >= all.length) { SFX.edge(); return; }
+    if (settings.appSort !== 'custom') {
+      settings.appSort = 'custom';
+      store.setJson('launcherSettings', settings);
+      applySettings();
+      paintSettingRows();
+      toast('Switched App Sort to Custom Order', 2200);
+    }
+    var item = all[mgrIdx];
+    all.splice(mgrIdx, 1);
+    all.splice(targetIdx, 0, item);
+    saveOrder(all);
+    mgrIdx = targetIdx;
+    var cur = view[idx];
+    refreshView(cur ? cur.packageName : null);
+    buildMgrList();
+    paintFocus();
+    SFX.move();
+  }
+
+  function cycleMgrState(ri) {
+    var all = fullOrder();
+    var app = all[ri];
+    if (!app) return;
+    var p = app.packageName;
+    var pinAt = pinned.indexOf(p);
+    var hidAt = hidden.indexOf(p);
+    if (hidAt !== -1) {
+      hidden.splice(hidAt, 1);
+    } else if (pinAt !== -1) {
+      pinned.splice(pinAt, 1);
+      hidden.push(p);
+    } else {
+      pinned.push(p);
+      all.splice(ri, 1);
+      all.unshift(app);
+      saveOrder(all);
+      mgrIdx = 0;
+    }
+    store.setJson('pinnedPackages', pinned);
+    store.setJson('hiddenPackages', hidden);
+    var cur = view[idx];
+    refreshView(cur ? cur.packageName : null);
+    buildMgrList();
+    paintActs();
+    paintFocus();
+    SFX.toggle();
+  }
+
   function openDrawer() {
     drawerOpen = true;
+    drawerMode = 'settings';
+    drawerEl.classList.remove('mgr-mode');
     zone = 'drawer';
     dIdx = 0;
     drawerEl.scrollTop = 0;
@@ -1972,6 +2574,8 @@ body[data-quality="glass"] #toast {
 
   function closeDrawer(toZone) {
     drawerOpen = false;
+    drawerMode = 'settings';
+    drawerEl.classList.remove('mgr-mode');
     body.classList.remove('dopen');
     disarm();
     SFX.close();
@@ -1992,15 +2596,20 @@ body[data-quality="glass"] #toast {
     applySettings();
     paintSettingRows();
 
-    if (key === 'density' || key === 'hideNonTv') {
+    if (key === 'density' || key === 'hideNonTv' || key === 'appSort') {
       var a = view[idx];
       refreshView(a ? a.packageName : null);
       refreshInfo();
     } else if (key === 'hero') {
       if (!heroEnabled() && backZone === 'hero') backZone = 'grid';
-      ensureTileVisible();
+      if (heroEnabled()) scrollToY(0);
+      else ensureTileVisible();
     } else if (key === 'heroFeed') {
       refreshHeroFeed(true);
+    } else if (key === 'heroTimer') {
+      startHeroTimer();
+    } else if (key === 'sfxVol') {
+      if (sfxBus) sfxBus.gain.value = parseFloat(settings.sfxVol) || 1.2;
     } else if (key === 'clock') {
       lastTime = '';
       updateClock();
@@ -2009,11 +2618,42 @@ body[data-quality="glass"] #toast {
 
   function runAction(act) {
     SFX.select();
-    if (act === 'reload') {
+    if (act === 'manageApps') {
+      openManageApps();
+    } else if (act === 'reload') {
       if (HAS && B && typeof B.reloadLauncher === 'function') B.reloadLauncher();
       else location.reload();
+    } else if (act === 'resetOrder') {
+      if (!ordArmed) {
+        disarm();
+        ordArmed = true;
+        paintActs();
+        clearTimeout(ordTimer);
+        ordTimer = setTimeout(disarm, 4000);
+      } else {
+        disarm();
+        order = [];
+        settings.appSort = 'custom';
+        store.setJson('appOrder', []);
+        store.setJson('launcherSettings', settings);
+        applySettings();
+        paintSettingRows();
+        var cur = view[idx];
+        refreshView(cur ? cur.packageName : null);
+        toast('App order reset to default', 2600);
+      }
+    } else if (act === 'unhideAll') {
+      if (!hidden.length) { toast('No hidden apps', 2000); return; }
+      hidden = [];
+      store.setJson('hiddenPackages', []);
+      var curApp = view[idx];
+      refreshView(curApp ? curApp.packageName : null);
+      paintActs();
+      refreshInfo();
+      toast('All hidden apps restored', 2400);
     } else if (act === 'rollback') {
       if (!rbArmed) {
+        disarm();
         rbArmed = true;
         paintActs();
         clearTimeout(rbTimer);
@@ -2029,6 +2669,7 @@ body[data-quality="glass"] #toast {
   }
 
   function activateDrawerRow(rowIdx) {
+    if (drawerMode === 'apps') { cycleMgrState(mgrIdx); return; }
     var r = drawerRows[rowIdx];
     if (!r) return;
     var opt = r.getAttribute('data-opt');
@@ -2038,6 +2679,16 @@ body[data-quality="glass"] #toast {
   }
 
   function drawerMove(k) {
+    if (drawerMode === 'apps') {
+      if (k === 'Up') {
+        if (mgrIdx > 0) { mgrIdx--; paintFocus(); SFX.move(); } else SFX.edge();
+      } else if (k === 'Down') {
+        if (mgrIdx < mgrRows.length - 1) { mgrIdx++; paintFocus(); SFX.move(); } else SFX.edge();
+      } else if (k === 'Left' || k === 'Right') {
+        shiftMgrApp(k === 'Left' ? -1 : 1);
+      }
+      return;
+    }
     if (k === 'Up') {
       if (dIdx > 0) { dIdx--; disarm(); paintFocus(); SFX.move(); } else SFX.edge();
     } else if (k === 'Down') {
@@ -2146,9 +2797,13 @@ body[data-quality="glass"] #toast {
     lastBack = now;
     if (moving) { stopMove(false); return; }
     if (zone === 'menu') { SFX.back(); closeMenu(); return; }
-    if (drawerOpen) { closeDrawer(backZone === 'hero' && !heroEnabled() ? 'grid' : 'gear'); return; }
+    if (drawerOpen) {
+      if (drawerMode === 'apps') { closeManageApps(); return; }
+      closeDrawer(backZone === 'hero' && !heroEnabled() ? 'grid' : 'gear');
+      return;
+    }
     SFX.back();
-    zone = 'grid';
+    zone = (settings.startFocus === 'hero' && heroEnabled()) ? 'hero' : 'grid';
     if (view.length) setIdx(0);
     else paintFocus();
   }
@@ -2156,8 +2811,14 @@ body[data-quality="glass"] #toast {
   function goHome() {
     if (moving) stopMove(true);
     menuEl.classList.remove('show');
-    if (drawerOpen) { drawerOpen = false; body.classList.remove('dopen'); disarm(); }
-    zone = 'grid';
+    if (drawerOpen) {
+      drawerOpen = false;
+      drawerMode = 'settings';
+      drawerEl.classList.remove('mgr-mode');
+      body.classList.remove('dopen');
+      disarm();
+    }
+    zone = (settings.startFocus === 'hero' && heroEnabled()) ? 'hero' : 'grid';
     resetKeys();
     if (view.length) setIdx(0);
     else paintFocus();
@@ -2235,12 +2896,34 @@ body[data-quality="glass"] #toast {
     else launch(view[t._di]);
   });
 
-  heroEl.addEventListener('click', function () {
+  hdotsEl.addEventListener('click', function (e) {
+    e.stopPropagation();
+    wakeAudio();
+    var t = e.target;
+    if (t && typeof t._hi === 'number') {
+      showHero(t._hi, false);
+      SFX.move();
+    }
+  });
+
+  hbtnEl.addEventListener('click', function (e) {
+    e.stopPropagation();
     wakeAudio();
     if (!heroEnabled()) return;
     zone = 'hero';
     paintFocus();
     launchHero();
+  });
+
+  heroEl.addEventListener('click', function () {
+    wakeAudio();
+    if (!heroEnabled()) return;
+    zone = 'hero';
+    paintFocus();
+  });
+
+  window.addEventListener('online', function () {
+    if (settings.heroFeed === 'live') refreshHeroFeed(false);
   });
 
   gearEl.addEventListener('click', function () {
@@ -2309,6 +2992,7 @@ body[data-quality="glass"] #toast {
     var cachedApps = parseApps(cached);
     if (cachedApps) { apps = cachedApps; appsRaw = cached; }
   }
+  if (settings.startFocus === 'hero' && heroEnabled()) zone = 'hero';
   refreshView(null);
   initHero();
 
